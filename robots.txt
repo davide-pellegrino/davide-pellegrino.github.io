@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://davide-pellegrino.github.io/sitemap.xml
