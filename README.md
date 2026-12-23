@@ -2,7 +2,7 @@
 
 My personal website: one page for each market analysis, with its chart, its limits and its code.
 
-The site builds itself. Once an hour a [workflow](.github/workflows/site.yml) looks at [event-window](https://github.com/davidepellegrino-stack/event-window), where I keep the code and results of the analyses. If something is new, it builds the pages, checks them in Chrome and publishes them. If a check fails, the previous version stays online.
+The site builds itself. After each new analysis, and several times a day, a [workflow](.github/workflows/site.yml) looks at [event-window](https://github.com/davidepellegrino-stack/event-window), where I keep the code and results of the analyses. If something is new, it builds the pages, checks them in Chrome and publishes them. If a check fails, the previous version stays online.
 
 No framework and no dependencies: Python's standard library, one stylesheet, one script and one self-hosted font.
 
