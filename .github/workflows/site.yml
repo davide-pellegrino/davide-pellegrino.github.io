@@ -1,0 +1,58 @@
+name: Build and publish
+
+# Runs when this repository changes and once an hour. The hourly run compares the live site
+# with the event-window repository and does nothing if there is nothing new.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: davidepellegrino-stack/event-window
+          path: event-window
+      - name: Is there anything new?
+        id: new
+        run: |
+          if [ "${{ github.event_name }}" = schedule ]; then r=$(python3 build.py event-window --needed); else r=true; fi
+          echo "build=$r" | tee -a "$GITHUB_OUTPUT"
+      - name: Build
+        if: steps.new.outputs.build == 'true'
+        run: |
+          python3 build.py event-window dist
+          python3 pictures.py dist
+          python3 check.py dist
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.new.outputs.build == 'true'
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v5
+        id: deploy
+        if: steps.new.outputs.build == 'true'
+      # GitHub pauses the timer of a repository without commits for 60 days; this keeps it on.
+      - name: Keep the hourly timer on
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/site.yml/enable"
