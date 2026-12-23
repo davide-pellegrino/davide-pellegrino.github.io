@@ -7,6 +7,7 @@ appears. Standard library only.
 
     python build.py ../event-window dist        build the site
     python build.py ../event-window --needed    print true if the live site is out of date
+    python build.py --check path/to/site.json   check one page file before uploading it
 """
 import csv, datetime as dt, html, json, math, os, re, shutil, subprocess, sys, urllib.request
 
@@ -42,6 +43,13 @@ def check_chart(c):
     if not isinstance(rows, list) or len(rows) < 2 or (c['type'] == 'line' and not 1 <= m <= 3): raise ValueError('the chart needs at least two rows (and one to three series for a line)')
     for r in rows:
         if not isinstance(r, list) or len(r) < 1 + m or not all(isinstance(x, (int, float)) and math.isfinite(x) for x in r[1:1 + m]): raise ValueError(f'bad chart row: {r}')
+
+
+def check_file(path):
+    d = json.load(open(path, encoding='utf-8')); check(d)
+    if d.get('chart') is not None: check_chart(d['chart'])
+    if d.get('publish_after'): dt.datetime.fromisoformat(d['publish_after'])
+    return f'OK: {BASE}/{d["slug"]}/'
 
 
 def table_rows(repo):
@@ -295,5 +303,8 @@ def build(repo, out):
 
 
 if __name__ == '__main__':
+    if sys.argv[1] == '--check':
+        try: print(check_file(sys.argv[2])); sys.exit(0)
+        except (ValueError, OSError) as e: sys.exit(f'NOT OK: {e}')
     repo, arg = os.path.abspath(sys.argv[1]), sys.argv[2]
     print(str(needed(repo)).lower()) if arg == '--needed' else build(repo, arg)

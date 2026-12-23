@@ -36,6 +36,8 @@ Each analysis folder holds a `site.json`:
 - `sources` is an optional list of `{"label", "url"}`.
 - Without a valid `site.json`, the page is made from the row of the README table.
 
+`python3 build.py --check path/to/site.json` says whether a file is ready.
+
 ## Run it
 
 ```bash
