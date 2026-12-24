@@ -39,6 +39,8 @@ Each analysis folder holds a `site.json`:
 
 `python3 build.py --check path/to/site.json` says whether a file is ready.
 
+The same data make the [feed](https://davide-pellegrino.github.io/feed/). `feed.xml` is for news readers, and visitors are sent to the page `/feed/`.
+
 ## Projects and CV
 
 `projects.json` holds the three research projects: each section has a heading, a text and a chart in the same format as above, with figures copied from the result tables of the project repositories.

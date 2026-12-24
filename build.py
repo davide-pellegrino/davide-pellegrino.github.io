@@ -204,7 +204,7 @@ def foot(charts=(), script='', cv=True, lang='en'):
     t = FOOT[lang]
     return f'''
 <footer class="blue band" id="contact"><div class="wrap"><div class="g"><h2>{t[0]}</h2><div><p>{t[1]}</p><p class="go"><a class="btn" href="{LINKEDIN}">{t[2]}</a>{"<a href=/cv/>Read my CV</a>" if cv else ""}</p></div></div>
-<div class="fine"><span>{t[3]}</span><a href="{LINKEDIN}">LinkedIn</a><a href="{CODE}">GitHub</a><a href="/feed.xml">{t[4]}</a></div></div></footer>
+<div class="fine"><span>{t[3]}</span><a href="{LINKEDIN}">LinkedIn</a><a href="{CODE}">GitHub</a><a href="/feed/">{t[4]}</a></div></div></footer>
 <div id="tip" hidden></div>
 <script>const C={data};{script}</script>
 <script src="/site.js"></script>
@@ -283,6 +283,14 @@ def method():
 <section class="met"><h2>Ask whether it could be noise</h2><div><p>The t-statistic compares the result with the usual daily noise of the asset, over a window of L days. Beyond about 1.96 in either direction, a move this large would be rare without an event.</p>{M("<mi>t</mi><mo>=</mo><mfrac><mi>CAR</mi><mrow>" + sub(mi("σ"), "<mi>ε</mi>") + "<msqrt><mi>L</mi></msqrt></mrow></mfrac>")}<p>On the home page you can drag the window over the Binance hack and watch this number change.</p></div></section>
 <section class="met"><h2>Know what it cannot show</h2><div><p>A window contains every piece of news of those days, so the result is a reaction, not proof of a cause. If the event also moved the benchmark, the estimate is usually too small. One event is one observation.</p><p>Some analyses need another tool. New listings have no past, so they are compared directly with the market. Slow effects use a monthly regression. Drawdowns and clusters are counted, not estimated. Each repository folder says which method was used.</p></div></section>
 <section class="met"><h2>Where it comes from</h2><div><p>MacKinlay, A. C. (1997). Event Studies in Economics and Finance. Journal of Economic Literature 35(1), 13–39. I used the same set-up in my <a href="/sanctions-privacy-coins/">M1 thesis on sanctions and privacy coins</a>.</p></div></section></div></div></main>''' + foot()
+
+
+def feed_page(A):
+    """Where the Feed link goes. The file itself, feed.xml, is for news readers: a browser shows it as code."""
+    rows = ''.join(f'<a class="row" href="/{a["slug"]}/">{mini(a["c"])}<div class="t"><h3>{esc(a["title"])}</h3><span>{long_date(a["day"])}</span></div><b class="num">{esc(a["number"])}</b></a>' for a in reversed(A[-20:]))
+    return head('Follow the analyses in a news reader', 'The feed of this site: copy its address into a news reader and each new analysis appears there on its own.', '/feed/') + top() + f'''<main id="main"><header class="blue head"><div class="wrap"><a class="back" href="/">Home</a><div class="g"><h1>Follow the analyses in a news reader</h1><p style="color:#fff">A news reader checks this site for you and shows each new analysis when it comes out. There is no form to fill in and I do not see who follows.</p></div></div></header>
+<div class="band art"><div class="wrap"><section class="met"><h2>Add this address to your reader</h2><div><p>Copy it, then paste it where your reader asks for a new feed. It works in Feedly, Inoreader, NetNewsWire and any other reader that accepts Atom feeds.</p><div class="code"><pre id="feed-url" style="white-space:pre-wrap;overflow-wrap:anywhere">{BASE}/feed.xml</pre><button type="button" class="chip" data-copy="feed-url">Copy</button></div></div></section>
+<section style="margin-top:clamp(20px,3vw,40px)"><h2 class="sub" style="margin-bottom:18px">In the feed now</h2><div>{rows}</div></section></div></div></main>''' + foot()
 
 
 def explorer(p):
@@ -383,14 +391,14 @@ def build(repo, out):
     shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
     def W(p, s):
         p = os.path.join(out, p); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w', encoding='utf-8').write(s)
-    for f in ('site.css', 'site.js', 'favicon.svg', 'archivo.woff2', 'backtest.json'): shutil.copy(os.path.join(HERE, 'src', f), out)
-    W('index.html', home(A, repo)); W('method/index.html', method()); W('cv/index.html', cv('en')); W('cv/fr/index.html', cv('fr'))
+    for f in ('site.css', 'site.js', 'feed.css', 'favicon.svg', 'archivo.woff2', 'backtest.json'): shutil.copy(os.path.join(HERE, 'src', f), out)
+    W('index.html', home(A, repo)); W('method/index.html', method()); W('feed/index.html', feed_page(A)); W('cv/index.html', cv('en')); W('cv/fr/index.html', cv('fr'))
     for k, p in enumerate(PROJECTS): W(f'{p["slug"]}/index.html', project(k))
     for i, a in enumerate(A): W(f'{a["slug"]}/index.html', article(A, i))
     W('404.html', head('Page not found', 'This page does not exist.', '/').replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"') + top() + '<main id="main"><header class="blue head done"><div class="wrap"><h1>This page does not exist</h1><p style="margin-top:20px"><a class="btn" href="/">Go to the home page</a></p></div></header></main>' + foot())
     W('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
     W('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + f'<url><loc>{BASE}/</loc><lastmod>{A[-1]["date"]}</lastmod></url>\n<url><loc>{BASE}/cv/</loc></url>\n<url><loc>{BASE}/cv/fr/</loc></url>\n<url><loc>{BASE}/method/</loc></url>\n' + ''.join(f'<url><loc>{BASE}/{p["slug"]}/</loc><lastmod>{p["date"]}</lastmod></url>\n' for p in PROJECTS) + ''.join(f'<url><loc>{BASE}/{a["slug"]}/</loc><lastmod>{a["date"]}</lastmod></url>\n' for a in reversed(A)) + '</urlset>\n')
-    W('feed.xml', f'<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom"><title>Event Window, by Davide Pellegrino</title><link href="{BASE}/"/><link rel="self" href="{BASE}/feed.xml"/><id>{BASE}/</id><updated>{A[-1]["date"]}T12:00:00Z</updated><author><name>Davide Pellegrino</name></author>\n' + ''.join(f'<entry><title>{esc(a["title"])}</title><link href="{BASE}/{a["slug"]}/"/><id>{BASE}/{a["slug"]}/</id><updated>{a["date"]}T12:00:00Z</updated><summary>{esc(" ".join(a["text"]))}</summary></entry>\n' for a in reversed(A[-20:])) + '</feed>\n')
+    W('feed.xml', f'<?xml version="1.0" encoding="utf-8"?>\n<?xml-stylesheet type="text/css" href="/feed.css"?>\n<feed xmlns="http://www.w3.org/2005/Atom"><title>Event Window, by Davide Pellegrino</title><link href="{BASE}/"/><link rel="self" href="{BASE}/feed.xml"/><id>{BASE}/</id><updated>{A[-1]["date"]}T12:00:00Z</updated><author><name>Davide Pellegrino</name></author>\n' + ''.join(f'<entry><title>{esc(a["title"])}</title><link href="{BASE}/{a["slug"]}/"/><id>{BASE}/{a["slug"]}/</id><updated>{a["date"]}T12:00:00Z</updated><summary>{esc(" ".join(a["text"]))}</summary></entry>\n' for a in reversed(A[-20:])) + '</feed>\n')
     W(f'{INDEXNOW}.txt', INDEXNOW)
     W('version.json', json.dumps(dict(analyses=sha(repo), site=sha(HERE), pending=pending, count=len(A), latest=A[-1]['slug'])) + '\n')
     for k, v in og_pages(A, repo).items(): W(f'og/{k}.html', v)

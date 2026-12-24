@@ -7,6 +7,7 @@ for f in pages:
     s = open(f, encoding='utf-8').read(); name = os.path.relpath(f, out)
     if len(re.findall(r'<h1[ >]', s)) != 1: bad.append(f'{name}: needs exactly one h1')
     if not re.search(r'<title>[^<]{5,}</title>', s) or not re.search(r'name="description" content="[^"]{20,}"', s): bad.append(f'{name}: title or description missing')
+    if re.search(r'<a [^>]*href="/feed\.xml"', s): bad.append(f'{name}: links to the feed file, which a browser shows as code; link to /feed/')
     ids = set(re.findall(r'\bid="([^"]+)"', s))
     for u in set(re.findall(r'(?:href|src)="(/[^"]*)"', s)):
         path, _, frag = html.unescape(u).partition('#'); t = os.path.join(out, path.strip('/')); t = os.path.join(t, 'index.html') if path.endswith('/') else t
