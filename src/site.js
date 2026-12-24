@@ -37,6 +37,7 @@ const line = (s, c) => {
   const tk = c.ticks && c.ticks.length ? c.ticks : [0, .25, .5, .75, 1].map(k => v[Math.round(k * (n - 1))][0]);
   (W < 560 ? tk.filter((_, i) => i % 2 === 0) : tk).forEach((k, j) => { const i = v.findIndex(r => r[0] === k); if (i >= 0) o += `<text x="${x(i)}" y="${H - 6}" text-anchor="${j === 0 ? 'start' : i > n * .93 ? 'end' : 'middle'}">${esc(k)}</text>`; });
   const ends = c.names.map((k, j) => [j, y(v[n - 1][j + 1])]).sort((a, z) => a[1] - z[1]); for (let i = 1; i < ends.length; i++) if (ends[i][1] - ends[i - 1][1] < 38) ends[i][1] = ends[i - 1][1] + 38;
+  const low = ends[ends.length - 1][1] - (H - b - 18); if (m > 1 && low > 0) ends.forEach(e => { e[1] -= low; });
   const col = j => `var(--${['acc', 'mute', 'ctx'][j] || 'ctx'})`;
   for (let j = 0; j < m; j++) o += `<path d="${v.map((r, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(r[j + 1]).toFixed(1)).join('')}" fill="none" stroke="${col(j)}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${x(n - 1)}" cy="${y(v[n - 1][j + 1])}" r="5" fill="${col(j)}"/>`;
   ends.forEach(([j, yy]) => { const val = fm(v[n - 1][j + 1], c); o += m > 1 ? `<text class="k" x="${x(n - 1) + 12}" y="${yy - 1}">${esc(c.names[j])}</text><text x="${x(n - 1) + 12}" y="${yy + 16}">${val}</text>` : `<text class="k" x="${x(n - 1) + 12}" y="${yy + 5}">${val}</text>`; });
@@ -97,6 +98,8 @@ if (chips) {
   chips.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; theme = b.textContent; $$('button', chips).forEach(x => x.setAttribute('aria-pressed', x === b)); list(); });
   q.addEventListener('input', list); more.addEventListener('click', () => { open = true; list(); rows[FIRST].focus(); }); $('.tools').hidden = false; list();
 }
+
+$$('[data-print]').forEach(b => b.addEventListener('click', () => print()));
 
 /* article: copy the command, save the chart data */
 $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#' + b.dataset.copy).textContent); b.textContent = 'Copied'; } catch { b.textContent = 'Select the text to copy it'; } setTimeout(() => { b.textContent = 'Copy'; }, 1800); }));
