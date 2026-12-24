@@ -164,6 +164,9 @@ def js_chart(a):
 
 # ---------------------------------------------------------------- page parts
 
+# proves to Google Search Console who owns the site; it has to stay on the home page
+GOOGLE = '<meta name="google-site-verification" content="sBQ1FaKFHsHUoNg5wvUxeBAov8LBw9Ugm9u77xUTxRY">'
+
 def head(title, desc, path, kind='website', image='home', extra='', lang='en', alt=()):
     u = BASE + path; full = title if 'Davide Pellegrino' in title else f'{title} | Davide Pellegrino'
     person = {'@type': 'Person', 'name': 'Davide Pellegrino', 'url': BASE + '/', 'jobTitle': 'M2 Financial Economics student', 'affiliation': {'@type': 'CollegeOrUniversity', 'name': 'Université Paris 1 Panthéon-Sorbonne'}, 'alumniOf': {'@type': 'CollegeOrUniversity', 'name': 'University of Bologna'}, 'knowsAbout': ['Market risk', 'Credit risk', 'Event studies', 'Value-at-Risk', 'Financial econometrics'], 'knowsLanguage': ['it', 'en', 'fr'], 'sameAs': [LINKEDIN, CODE]}
@@ -174,7 +177,7 @@ def head(title, desc, path, kind='website', image='home', extra='', lang='en', a
 <meta name="description" content="{esc(desc)}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1238d6">
-<link rel="canonical" href="{u}">{"".join(f"""<link rel="alternate" hreflang="{k}" href="{BASE}{v}">""" for k, v in alt)}
+{GOOGLE if path == "/" else ""}<link rel="canonical" href="{u}">{"".join(f"""<link rel="alternate" hreflang="{k}" href="{BASE}{v}">""" for k, v in alt)}
 <meta property="og:type" content="{"website" if kind == "website" else "article" if kind == "article" else "profile"}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{u}"><meta property="og:site_name" content="Davide Pellegrino"><meta property="og:image" content="{BASE}/og/{image}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -242,7 +245,7 @@ def home(A, repo):
 
 <section class="band" id="about" style="padding-top:0"><div class="wrap"><h2>About</h2><div class="ab">
 <div><h3>Education</h3><dl><dt>M2 Financial Economics</dt><dd>Université Paris 1 Panthéon-Sorbonne, 2026 to 2027</dd><dt>M1 Economics</dt><dd>Université Paris 1 Panthéon-Sorbonne, 2025 to 2026. Thesis supervised by Prof. Olena Havrylchyk</dd><dt>BSc Economics and Management</dt><dd>University of Bologna, 2025, with a semester in Brussels</dd></dl></div>
-<div><h3>Working with people</h3><dl><dt>Flood volunteer network, Forlì, 2023</dt><dd>I founded it when the floods hit and ran it with the local Red Cross, leading about 1,700 volunteers</dd><dt>Student spokesperson, Bologna</dt><dd>I spoke for about 1,200 students with professors and course management</dd><dt>World Bank Group Youth Summit 2025</dt><dd>One of 50 delegates selected worldwide</dd></dl></div>
+<div><h3>Working with people</h3><dl><dt>Flood volunteer network, Forlì, 2023</dt><dd>I founded it when the floods hit and led about 1,700 volunteers in two WhatsApp groups. The local Red Cross then opened its official Telegram group with them</dd><dt>Student spokesperson, Bologna</dt><dd>I spoke for about 1,200 students with professors and course management</dd><dt>World Bank Group Youth Summit 2025</dt><dd>One of 50 delegates selected worldwide</dd></dl></div>
 <div><h3>Skills</h3><dl><dt>Methods</dt><dd>Event studies, VaR and Expected Shortfall, backtesting, GARCH, difference-in-differences, credit scoring</dd><dt>Tools</dt><dd>Python, R, Stata, SQL, Excel with VBA, Power BI, Bloomberg Terminal</dd><dt>Languages</dt><dd>Italian (native), English (C2), French (B1)</dd><dt>Certificates</dt><dd>Bloomberg Market Concepts, Bloomberg ESG</dd></dl></div>
 </div><p style="margin-top:36px"><a href="/cv/">Read my full CV</a></p></div></section>
 </main>''' + foot([last], 'const LAB=' + json.dumps({**L, 'from': e, 'to': e}, separators=(',', ':')))
