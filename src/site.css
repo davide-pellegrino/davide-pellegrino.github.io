@@ -3,6 +3,7 @@
 :root{color-scheme:light dark;--field:#1238d6;--bg:light-dark(#fff,#0b1026);--ink:light-dark(#0b1230,#eef1ff);--mute:light-dark(#535c7c,#a6b0d4);--rule:light-dark(#d6dbea,#2b3460);--ctx:light-dark(#b4bdd9,#4d5990);--acc:light-dark(#1238d6,#93a9ff);--soft:light-dark(#f0f3fd,#121938)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
 h1,h2,h3,p,figure,dl,dd,ul{margin:0;padding:0}
 h1,h2,.num{font-weight:760;font-stretch:118%;letter-spacing:-.025em;text-wrap:balance}

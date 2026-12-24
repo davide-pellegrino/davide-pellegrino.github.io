@@ -1,5 +1,5 @@
 """Checks the built site before it is published. Any problem stops the deployment, so the old site stays up."""
-import functools, glob, html, http.server, json, os, re, shutil, subprocess, sys, threading, xml.dom.minidom
+import functools, glob, html, http.server, json, os, re, shutil, struct, subprocess, sys, threading, xml.dom.minidom
 
 out = os.path.abspath(sys.argv[1]); bad = []
 pages = sorted(glob.glob(f'{out}/**/*.html', recursive=True))
@@ -18,7 +18,19 @@ for f in pages:
         if k not in data: bad.append(f'{name}: chart {k} has no data')
     og = re.search(r'property="og:image" content="https://[^/]+(/[^"]+)"', s)
     if not og or not os.path.isfile(out + og[1]): bad.append(f'{name}: link preview missing')
-for x in ('sitemap.xml', 'feed.xml'): xml.dom.minidom.parse(f'{out}/{x}')
+for x in ('sitemap.xml', 'feed.xml', 'icon.svg'): xml.dom.minidom.parse(f'{out}/{x}')
+
+# the icons: every page links them all, and each file is an image of the size it declares
+for f in pages:
+    s = open(f, encoding='utf-8').read()
+    for u in ('/favicon.ico', '/icon.svg', '/icon-96.png', '/apple-touch-icon.png', '/site.webmanifest'):
+        if f'href="{u}"' not in s: bad.append(f'{os.path.relpath(f, out)}: {u} is not linked')
+for n, z in (('icon-96.png', 96), ('icon-192.png', 192), ('icon-512.png', 512), ('icon-maskable.png', 512), ('apple-touch-icon.png', 180)):
+    b = open(f'{out}/{n}', 'rb').read()
+    if b[:8] != b'\x89PNG\r\n\x1a\n' or struct.unpack('>II', b[16:24]) != (z, z): bad.append(f'{n}: not a PNG of {z} by {z}')
+if open(f'{out}/favicon.ico', 'rb').read(6) != b'\0\0\1\0\3\0': bad.append('favicon.ico: not an icon with three sizes')
+for i in json.load(open(f'{out}/site.webmanifest', encoding='utf-8'))['icons']:
+    if not os.path.isfile(out + i['src']): bad.append(f'site.webmanifest: {i["src"]} does not exist')
 
 # open the home page, the newest analysis and the projects in Chrome and make sure the scripts really draw
 chrome = next(filter(None, map(shutil.which, ('google-chrome', 'google-chrome-stable', 'chromium', 'chrome'))))

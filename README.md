@@ -41,6 +41,8 @@ Each analysis folder holds a `site.json`:
 
 The same data make the [feed](https://davide-pellegrino.github.io/feed/). `feed.xml` is for news readers, and visitors are sent to the page `/feed/`.
 
+The icon is drawn on a 16 by 16 grid in `src/favicon.svg`. The ICO and PNG files next to it are the same drawing at the sizes that browsers, phones and search engines ask for.
+
 ## Projects and CV
 
 `projects.json` holds the three research projects: each section has a heading, a text and a chart in the same format as above, with figures copied from the result tables of the project repositories.

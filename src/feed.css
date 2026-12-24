@@ -5,6 +5,6 @@ feed{display:block;max-width:760px;margin:0 auto;padding:36px 22px 80px;font:400
 feed::before{content:"This file is made for news readers: paste its address into one to follow the analyses. The page to read is davide-pellegrino.github.io/feed/";display:block;background:#1238d6;color:#fff;padding:18px 20px;border-radius:4px;margin-bottom:36px}
 title,summary{display:block}
 feed>title{font-weight:760;font-stretch:118%;font-size:34px;line-height:1.08;letter-spacing:-.025em}
-link,id,updated,author{display:none}
+link,id,icon,updated,author{display:none}
 entry{display:block;margin-top:28px;padding-top:24px;border-top:1px solid light-dark(#d6dbea,#2b3460)}
 entry>title{font-weight:650;font-size:21px;line-height:1.25;margin-bottom:8px}

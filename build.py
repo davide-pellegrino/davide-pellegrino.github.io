@@ -165,6 +165,8 @@ def js_chart(a):
 # ---------------------------------------------------------------- page parts
 
 # proves to Google Search Console who owns the site; it has to stay on the home page
+# ICO for old browsers and for whoever asks for /favicon.ico, SVG for the others, PNG for Google and for iPhones
+ICONS = '<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/icon-96.png" type="image/png" sizes="96x96"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">'
 GOOGLE = '<meta name="google-site-verification" content="sBQ1FaKFHsHUoNg5wvUxeBAov8LBw9Ugm9u77xUTxRY">'
 
 def head(title, desc, path, kind='website', image='home', extra='', lang='en', alt=()):
@@ -180,7 +182,8 @@ def head(title, desc, path, kind='website', image='home', extra='', lang='en', a
 {GOOGLE if path == "/" else ""}<link rel="canonical" href="{u}">{"".join(f"""<link rel="alternate" hreflang="{k}" href="{BASE}{v}">""" for k, v in alt)}
 <meta property="og:type" content="{"website" if kind == "website" else "article" if kind == "article" else "profile"}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{u}"><meta property="og:site_name" content="Davide Pellegrino"><meta property="og:image" content="{BASE}/og/{image}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site.css">
+{ICONS}
 <link rel="alternate" type="application/atom+xml" title="Event Window" href="/feed.xml">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head><body><a class="skip" href="#main">{"Aller au contenu" if lang == "fr" else "Skip to the content"}</a>
@@ -192,8 +195,9 @@ MENU_FR = (('/#analyses', 'Analyses'), ('/#projects', 'Projets'), ('/#about', '�
 
 
 def top(here='', menu=MENU):
+    """The name leads to the home page. On the home page itself it leads to the profile, or the click would change nothing."""
     links = ''.join(f'<a href="{u}"{" aria-current=page" if u == here else ""}>{t}</a>' for u, t in menu)
-    return f'''<header class="blue top"><div class="wrap"><nav aria-label="Main"><a class="me" href="/">Davide Pellegrino</a>{links}<a class="out-link" href="{CODE}">GitHub</a><a class="out-link" href="{LINKEDIN}">LinkedIn</a></nav></div></header>
+    return f'''<header class="blue top"><div class="wrap"><nav aria-label="Main"><a class="me" href="{"/#about" if here == "/" else "/"}">Davide Pellegrino</a>{links}<a class="out-link" href="{CODE}">GitHub</a><a class="out-link" href="{LINKEDIN}">LinkedIn</a></nav></div></header>
 '''
 
 
@@ -232,7 +236,7 @@ def home(A, repo):
     rows = ''.join(f'<a class="row" href="/{a["slug"]}/" data-k="{esc(a["theme"])}" data-s="{esc(" ".join([a["title"], a["theme"], a["number"], a["number_label"], long_date(a["day"])]).lower())}">{mini(a["c"])}<div class="t"><h3{"" if a is last else f""" style="view-transition-name:t-{a["slug"]}" """}>{esc(a["title"])}</h3><span>{long_date(a["day"])}, {esc(a["theme"].lower() if a["theme"] != "IPOs" else "IPOs")}</span></div><b class="num">{esc(a["number"])}</b></a>' for a in reversed(A))
     proj = ''.join(f'<article><div class="num">{esc(p["card_number"])}</div><h3><a href="/{p["slug"]}/">{esc(p["name"])}</a></h3><p>{esc(p["card"])}</p><figure><p class="cap" style="font-size:15.5px;margin-bottom:12px">{esc(p["card_chart"]["title"])}</p>{bars(shape(p["card_chart"]))}</figure><p class="two"><a href="/{p["slug"]}/">Read the project</a><a href="{CODE}/{p["repo"]}">Code</a></p></article>' for p in PROJECTS)
     lead = last['text'][1] if len(last['text']) > 2 and len(last['text'][0]) < 90 else last['text'][0]
-    return head('Davide Pellegrino, financial economics', 'M2 Financial Economics student at Paris 1 Panthéon-Sorbonne. Every week I take one market event, measure it with real data and publish the result with the code.', '/') + top() + f'''<main id="main">
+    return head('Davide Pellegrino, financial economics', 'M2 Financial Economics student at Paris 1 Panthéon-Sorbonne. Every week I take one market event, measure it with real data and publish the result with the code.', '/') + top('/') + f'''<main id="main">
 <section class="blue hero"><div class="wrap"><div class="say"><h1>I measure how markets react to events</h1><div><p>I am finishing an M2 in Financial Economics at Université Paris 1 Panthéon-Sorbonne. Every week I take one market event, measure it with real data and publish the result with the code.</p><p>Available from June 2027 for an internship or a first role in financial markets, risk and investments.</p><div class="go"><a class="btn" href="{LINKEDIN}">Message me on LinkedIn</a><a href="/cv/">Read my CV</a></div></div></div>
 <div class="lab"><div class="read"><h2>Drag the window over the Binance hack</h2><p>About $6.3bn left the exchange on 29 October 2026. The bars show how much BNB, its own token, moved each day beyond what Bitcoin explains.</p><output class="num" id="car">−5.3%</output><p class="out" id="lab-say" aria-live="polite">Move of BNB that Bitcoin does not explain, on 29 Oct. <b>Statistically significant</b> (t = −3.75).</p></div>
 <div><svg class="ch" id="lab" height="340" role="group" aria-label="Daily abnormal return of BNB from 19 October to 5 November 2026, with an adjustable event window"></svg><div class="pre" id="pre" role="group" aria-label="Ready-made windows">{''.join(f'<button type="button" class="chip" data-a="{a}" data-z="{z}" aria-pressed="{str(a == e and z == e).lower()}">{t}</button>' for t, a, z in pre)}</div></div></div></div></section>
@@ -394,14 +398,15 @@ def build(repo, out):
     shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
     def W(p, s):
         p = os.path.join(out, p); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w', encoding='utf-8').write(s)
-    for f in ('site.css', 'site.js', 'feed.css', 'favicon.svg', 'archivo.woff2', 'backtest.json'): shutil.copy(os.path.join(HERE, 'src', f), out)
+    for f in ('site.css', 'site.js', 'feed.css', 'archivo.woff2', 'backtest.json', 'favicon.svg', 'favicon.ico', 'icon-96.png', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png', 'site.webmanifest'): shutil.copy(os.path.join(HERE, 'src', f), out)
+    shutil.copy(os.path.join(out, 'favicon.svg'), os.path.join(out, 'icon.svg'))  # a new address, because browsers keep the old picture of an old address
     W('index.html', home(A, repo)); W('method/index.html', method()); W('feed/index.html', feed_page(A)); W('cv/index.html', cv('en')); W('cv/fr/index.html', cv('fr'))
     for k, p in enumerate(PROJECTS): W(f'{p["slug"]}/index.html', project(k))
     for i, a in enumerate(A): W(f'{a["slug"]}/index.html', article(A, i))
     W('404.html', head('Page not found', 'This page does not exist.', '/').replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"') + top() + '<main id="main"><header class="blue head done"><div class="wrap"><h1>This page does not exist</h1><p style="margin-top:20px"><a class="btn" href="/">Go to the home page</a></p></div></header></main>' + foot())
     W('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
     W('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + f'<url><loc>{BASE}/</loc><lastmod>{A[-1]["date"]}</lastmod></url>\n<url><loc>{BASE}/cv/</loc></url>\n<url><loc>{BASE}/cv/fr/</loc></url>\n<url><loc>{BASE}/method/</loc></url>\n' + ''.join(f'<url><loc>{BASE}/{p["slug"]}/</loc><lastmod>{p["date"]}</lastmod></url>\n' for p in PROJECTS) + ''.join(f'<url><loc>{BASE}/{a["slug"]}/</loc><lastmod>{a["date"]}</lastmod></url>\n' for a in reversed(A)) + '</urlset>\n')
-    W('feed.xml', f'<?xml version="1.0" encoding="utf-8"?>\n<?xml-stylesheet type="text/css" href="/feed.css"?>\n<feed xmlns="http://www.w3.org/2005/Atom"><title>Event Window, by Davide Pellegrino</title><link href="{BASE}/"/><link rel="self" href="{BASE}/feed.xml"/><id>{BASE}/</id><updated>{A[-1]["date"]}T12:00:00Z</updated><author><name>Davide Pellegrino</name></author>\n' + ''.join(f'<entry><title>{esc(a["title"])}</title><link href="{BASE}/{a["slug"]}/"/><id>{BASE}/{a["slug"]}/</id><updated>{a["date"]}T12:00:00Z</updated><summary>{esc(" ".join(a["text"]))}</summary></entry>\n' for a in reversed(A[-20:])) + '</feed>\n')
+    W('feed.xml', f'<?xml version="1.0" encoding="utf-8"?>\n<?xml-stylesheet type="text/css" href="/feed.css"?>\n<feed xmlns="http://www.w3.org/2005/Atom"><title>Event Window, by Davide Pellegrino</title><link href="{BASE}/"/><link rel="self" href="{BASE}/feed.xml"/><id>{BASE}/</id><icon>{BASE}/icon-96.png</icon><updated>{A[-1]["date"]}T12:00:00Z</updated><author><name>Davide Pellegrino</name></author>\n' + ''.join(f'<entry><title>{esc(a["title"])}</title><link href="{BASE}/{a["slug"]}/"/><id>{BASE}/{a["slug"]}/</id><updated>{a["date"]}T12:00:00Z</updated><summary>{esc(" ".join(a["text"]))}</summary></entry>\n' for a in reversed(A[-20:])) + '</feed>\n')
     W(f'{INDEXNOW}.txt', INDEXNOW)
     W('version.json', json.dumps(dict(analyses=sha(repo), site=sha(HERE), pending=pending, count=len(A), latest=A[-1]['slug'])) + '\n')
     for k, v in og_pages(A, repo).items(): W(f'og/{k}.html', v)
