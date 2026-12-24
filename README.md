@@ -1,6 +1,6 @@
 # davide-pellegrino.github.io
 
-My personal website: one page for each market analysis, with its chart, its limits and its code.
+My personal website: one page for each market analysis and each research project, with charts, limits and code, and my CV.
 
 The site builds itself. After each new analysis, and several times a day, a [workflow](.github/workflows/site.yml) looks at [event-window](https://github.com/davidepellegrino-stack/event-window), where I keep the code and results of the analyses. If something is new, it builds the pages, checks them in Chrome and publishes them. If a check fails, the previous version stays online.
 
@@ -34,9 +34,14 @@ Each analysis folder holds a `site.json`:
 - `chart.type` is `bar`, `column` or `line`. Rows are `[label, value, highlighted]`. For a line, add `"series": ["Hardware", "Software"]` and use rows `[label, value, value]`.
 - `publish_after` (for example `2026-12-24T15:00:00+01:00`) holds a page back until that time.
 - `sources` is an optional list of `{"label", "url"}`.
+- `event_study` (optional, `true` or `false`) says whether the page links to the method. By default it does when the script is called `event_study.py`.
 - Without a valid `site.json`, the page is made from the row of the README table.
 
 `python3 build.py --check path/to/site.json` says whether a file is ready.
+
+## Projects and CV
+
+`projects.json` holds the three research projects: each section has a heading, a text and a chart in the same format as above, with figures copied from the result tables of the project repositories. `cv.json` holds the CV; the page prints on one A4 sheet.
 
 ## Run it
 

@@ -1,0 +1,442 @@
+[
+ {
+  "slug": "market-risk-engine",
+  "repo": "portfolio-risk-analyzer",
+  "name": "Market risk engine",
+  "date": "2026-12-24",
+  "title": "Normal VaR models are breached twice as often as they should be",
+  "number": "44 vs 20",
+  "number_label": "days beyond the normal model’s 99% VaR, against the number expected",
+  "card_number": "2,028 days",
+  "card": "Five models forecast one-day Value-at-Risk and Expected Shortfall for eight stocks, tested out of sample. The normal models are rejected. GARCH-t and filtered historical simulation get the number of extreme losses right, but those losses still come in clusters.",
+  "desc": "Five Value-at-Risk and Expected Shortfall models for an eight-stock portfolio, backtested on 2,028 days with the Kupiec, Christoffersen and Basel tests.",
+  "sections": [
+   {
+    "h": "The test",
+    "text": ["A 99% VaR should be exceeded on one day in a hundred. I built five models for an equal-weighted portfolio of eight large European and US stocks, measured in euros. Each one forecasts 2,028 days, one at a time, using only the data available the day before.", "The two normal models are exceeded 44 times, where 20 are expected. Making the volatility react faster (EWMA) does not help the count: the normal tail itself is too thin. GARCH with Student-t tails and filtered historical simulation come out at 24 and 20."],
+    "chart": {
+     "type": "bar",
+     "title": "Days beyond the 99% VaR, out of 2,028 (20 expected)",
+     "unit": "",
+     "decimals": 0,
+     "source": "Yahoo Finance adjusted closes, November 2018 to October 2026",
+     "rows": [
+      ["Normal", 44, 0],
+      ["EWMA normal", 44, 0],
+      ["Historical", 31, 0],
+      ["GARCH-t", 24, 1],
+      ["Filtered historical", 20, 1]
+     ]
+    }
+   },
+   {
+    "h": "March 2020, day by day",
+    "text": ["On 12 March 2020 the portfolio lost 10.5% in one day. Plain historical simulation had forecast a 99% VaR of 3.1%. Filtered historical simulation, which rescales past returns by today’s volatility, had forecast 8.8%.", "Historical simulation gives the last 500 days the same weight. It is calm going into a crisis and stays high for two years after it, so it has the highest average VaR of the five and still fails."],
+    "chart": {
+     "type": "line",
+     "title": "99% VaR forecast for the next day, January to June 2020, in % of the portfolio",
+     "unit": "%",
+     "decimals": 1,
+     "source": "Own forecasts on Yahoo Finance adjusted closes",
+     "from_zero": true,
+     "series": ["Filtered", "Historical"],
+     "rows": [
+      ["2 Jan", 2.11, 2.58],
+      ["3 Jan", 2.34, 2.58],
+      ["6 Jan", 2.29, 2.58],
+      ["7 Jan", 2.22, 2.58],
+      ["8 Jan", 2.15, 2.58],
+      ["9 Jan", 2.2, 2.58],
+      ["10 Jan", 2.21, 2.58],
+      ["13 Jan", 2.18, 2.58],
+      ["14 Jan", 2.15, 2.58],
+      ["15 Jan", 2.1, 2.58],
+      ["16 Jan", 2.07, 2.58],
+      ["17 Jan", 2.04, 2.58],
+      ["20 Jan", 2.03, 2.58],
+      ["21 Jan", 1.99, 2.58],
+      ["22 Jan", 1.99, 2.58],
+      ["23 Jan", 2.01, 2.58],
+      ["24 Jan", 1.99, 2.58],
+      ["27 Jan", 1.97, 2.58],
+      ["28 Jan", 2.78, 2.69],
+      ["29 Jan", 2.94, 2.69],
+      ["30 Jan", 2.87, 2.69],
+      ["31 Jan", 2.82, 2.69],
+      ["3 Feb", 3.19, 2.69],
+      ["4 Feb", 3.15, 2.69],
+      ["5 Feb", 3.68, 2.69],
+      ["6 Feb", 3.58, 2.69],
+      ["7 Feb", 3.6, 2.69],
+      ["10 Feb", 3.41, 2.69],
+      ["11 Feb", 3.24, 2.69],
+      ["12 Feb", 3.1, 2.69],
+      ["13 Feb", 3.04, 2.69],
+      ["14 Feb", 2.91, 2.69],
+      ["17 Feb", 2.77, 2.69],
+      ["18 Feb", 2.66, 2.69],
+      ["19 Feb", 2.61, 2.69],
+      ["20 Feb", 2.67, 2.69],
+      ["21 Feb", 2.71, 2.69],
+      ["24 Feb", 2.79, 2.69],
+      ["25 Feb", 4.37, 2.73],
+      ["26 Feb", 4.51, 2.73],
+      ["27 Feb", 4.24, 2.73],
+      ["28 Feb", 5.26, 2.89],
+      ["2 Mar", 5.18, 2.89],
+      ["3 Mar", 5.58, 2.89],
+      ["4 Mar", 5.33, 2.89],
+      ["5 Mar", 5.39, 2.89],
+      ["6 Mar", 5.48, 2.89],
+      ["9 Mar", 5.93, 2.99],
+      ["10 Mar", 9.85, 3.06],
+      ["11 Mar", 9.38, 3.06],
+      ["12 Mar", 8.75, 3.06],
+      ["13 Mar", 12.14, 3.18],
+      ["16 Mar", 12.05, 3.18],
+      ["17 Mar", 13.1, 3.53],
+      ["18 Mar", 12.71, 3.53],
+      ["19 Mar", 13.61, 4.32],
+      ["20 Mar", 12.75, 4.32],
+      ["23 Mar", 12.07, 4.32],
+      ["24 Mar", 11.16, 4.32],
+      ["25 Mar", 13.25, 4.32],
+      ["26 Mar", 12.53, 4.32],
+      ["27 Mar", 11.78, 4.32],
+      ["30 Mar", 11.66, 4.36],
+      ["31 Mar", 12.8, 4.36],
+      ["1 Apr", 11.68, 4.36],
+      ["2 Apr", 11.41, 4.36],
+      ["3 Apr", 10.56, 4.36],
+      ["6 Apr", 9.76, 4.36],
+      ["7 Apr", 11.11, 4.36],
+      ["8 Apr", 10.19, 4.36],
+      ["9 Apr", 9.32, 4.36],
+      ["14 Apr", 8.56, 4.36],
+      ["15 Apr", 8.04, 4.36],
+      ["16 Apr", 8.2, 4.36],
+      ["17 Apr", 7.54, 4.36],
+      ["20 Apr", 7.3, 4.36],
+      ["21 Apr", 6.68, 4.36],
+      ["22 Apr", 7.06, 4.36],
+      ["23 Apr", 7.16, 4.36],
+      ["24 Apr", 6.67, 4.36],
+      ["27 Apr", 6.12, 4.36],
+      ["28 Apr", 5.96, 4.36],
+      ["29 Apr", 5.59, 4.36],
+      ["30 Apr", 5.99, 4.36],
+      ["4 May", 6.12, 4.36],
+      ["5 May", 6.4, 4.36],
+      ["6 May", 6.77, 4.36],
+      ["7 May", 6.23, 4.36],
+      ["8 May", 5.94, 4.36],
+      ["11 May", 5.68, 4.36],
+      ["12 May", 5.26, 4.36],
+      ["13 May", 4.9, 4.36],
+      ["14 May", 5.26, 4.36],
+      ["15 May", 4.87, 4.36],
+      ["18 May", 4.51, 4.36],
+      ["19 May", 6.23, 4.36],
+      ["20 May", 5.74, 4.36],
+      ["21 May", 5.71, 4.36],
+      ["22 May", 5.47, 4.36],
+      ["25 May", 5.05, 4.36],
+      ["26 May", 4.87, 4.36],
+      ["27 May", 4.64, 4.36],
+      ["28 May", 4.55, 4.36],
+      ["29 May", 3.93, 4.36],
+      ["1 Jun", 3.81, 4.36],
+      ["2 Jun", 3.67, 4.36],
+      ["3 Jun", 3.84, 4.36],
+      ["4 Jun", 3.98, 4.36],
+      ["5 Jun", 3.73, 4.36],
+      ["8 Jun", 4.61, 4.36],
+      ["9 Jun", 4.28, 4.36],
+      ["10 Jun", 3.99, 4.36],
+      ["11 Jun", 3.72, 4.36],
+      ["12 Jun", 5.97, 4.81],
+      ["15 Jun", 5.62, 4.81],
+      ["16 Jun", 5.21, 4.81],
+      ["17 Jun", 5.32, 4.81],
+      ["18 Jun", 5.06, 4.81],
+      ["19 Jun", 4.7, 4.81],
+      ["22 Jun", 4.37, 4.81],
+      ["23 Jun", 4.09, 4.81],
+      ["24 Jun", 4.01, 4.81],
+      ["25 Jun", 4.52, 4.81],
+      ["26 Jun", 5.02, 4.81],
+      ["29 Jun", 4.8, 4.81],
+      ["30 Jun", 4.66, 4.81]
+     ],
+     "ticks": [
+      "2 Jan",
+      "3 Feb",
+      "2 Mar",
+      "1 Apr",
+      "4 May",
+      "1 Jun"
+     ]
+    }
+   },
+   {
+    "h": "No model is clean",
+    "text": ["Getting the count right is not enough. Under GARCH-t and filtered historical simulation, several breaches fall on consecutive days at the start of each shock, before the volatility estimate has caught up. The Christoffersen independence test rejects both (p = 0.03 and 0.01).", "The Basel traffic light tells a similar story. The normal model spends 24% of its 250-day windows in the red zone, filtered historical simulation 0.1%."],
+    "chart": {
+     "type": "bar",
+     "title": "Share of 250-day windows in the Basel red zone",
+     "unit": "%",
+     "decimals": 1,
+     "source": "Own calculations",
+     "rows": [
+      ["Normal", 24.4, 0],
+      ["EWMA normal", 4.4, 0],
+      ["Historical", 12.4, 0],
+      ["GARCH-t", 1.9, 1],
+      ["Filtered historical", 0.1, 1]
+     ]
+    }
+   },
+   {
+    "h": "What a crisis would cost",
+    "text": [
+     "VaR describes ordinary bad days. For the rest I run today’s portfolio through three past episodes. The worst single position is BNP Paribas in the COVID crash (−52.6%)."
+    ],
+    "chart": {
+     "type": "bar",
+     "title": "Loss of today’s portfolio in three past episodes",
+     "unit": "%",
+     "decimals": 1,
+     "source": "Yahoo Finance adjusted closes",
+     "rows": [
+      ["COVID crash, 19 Feb to 23 Mar 2020", -31.9, 1],
+      ["Rate shock, Jan to Sep 2022", -16.5, 0],
+      ["Tariff shock, 2 to 8 Apr 2025", -13.4, 0]
+     ]
+    }
+   }
+  ],
+  "limits": "Eight stocks and linear positions only: no options, rates or credit. The horizon is one day, and with about 20 breaches expected in eight years every coverage test has low power.",
+  "run": "git clone https://github.com/davidepellegrino-stack/portfolio-risk-analyzer\ncd portfolio-risk-analyzer\npip install -e .\npython -m marketrisk.run",
+  "facts": [
+   ["Methods", "VaR and Expected Shortfall, GARCH-t, filtered historical simulation, Kupiec, Christoffersen, dynamic quantile and Z2 tests, stress tests, risk parity"],
+   ["Tools", "Python, tested on every push"]
+  ],
+  "card_chart": {
+   "type": "bar",
+   "title": "Days beyond the 99% VaR (20 expected)",
+   "unit": "",
+   "decimals": 0,
+   "rows": [
+    ["Normal", 44, 0],
+    ["EWMA normal", 44, 0],
+    ["Historical", 31, 0],
+    ["GARCH-t", 24, 1],
+    ["Filtered historical", 20, 1]
+   ]
+  }
+ },
+ {
+  "slug": "credit-risk-model",
+  "repo": "credit-scoring-model",
+  "name": "Credit scoring and expected loss",
+  "date": "2026-12-24",
+  "title": "The riskiest tenth of loans holds 36% of the defaults",
+  "number": "36%",
+  "number_label": "of all defaults fall in the tenth of loans that the model ranks riskiest",
+  "card_number": "307,511 loans",
+  "card": "A default model on real consumer loans (test AUC 0.773) with a scorecard that can be read line by line, then IFRS 9 expected credit loss under three macro scenarios: 4.99% of exposure, with every assumption stated.",
+  "desc": "A default model on 307,511 real consumer loans (test AUC 0.773), a readable scorecard and IFRS 9 expected credit loss under three macro scenarios.",
+  "sections": [
+   {
+    "h": "Ranking the loans",
+    "text": ["The data are 307,511 consumer loans from Home Credit, of which 8.07% ran into payment difficulties. I train on 80% of them and judge the model on the 61,503 loans it has never seen.", "Gradient boosting with credit history reaches an AUC of 0.773. Sorted by predicted risk, the first tenth of loans defaults 3.6 times as often as the average, and the default rate falls at every step."],
+    "chart": {
+     "type": "column",
+     "title": "Share of loans that defaulted, by tenth of predicted risk",
+     "unit": "%",
+     "decimals": 1,
+     "source": "Home Credit Default Risk data, 61,503 test loans",
+     "rows": [
+      ["1st", 29.1, 1],
+      ["2nd", 15.1, 0],
+      ["3rd", 10.2, 0],
+      ["4th", 7.3, 0],
+      ["5th", 6.1, 0],
+      ["6th", 4.3, 0],
+      ["7th", 3.2, 0],
+      ["8th", 2.6, 0],
+      ["9th", 1.7, 0],
+      ["10th", 1.2, 0]
+     ]
+    }
+   },
+   {
+    "h": "Probabilities, not only a ranking",
+    "text": [
+     "Expected loss needs a probability that means what it says. Predicted and observed default rates stay close in every tenth, with a small overestimate among the safest loans, so I use the model’s probabilities without recalibrating them."
+    ],
+    "chart": {
+     "type": "line",
+     "title": "Default rate by tenth of predicted risk: observed and predicted",
+     "unit": "%",
+     "decimals": 1,
+     "source": "Home Credit Default Risk data, 61,503 test loans",
+     "from_zero": true,
+     "series": ["Observed", "Predicted"],
+     "rows": [
+      ["1st", 29.1, 28.0],
+      ["2nd", 15.1, 14.7],
+      ["3rd", 10.2, 10.1],
+      ["4th", 7.3, 7.5],
+      ["5th", 6.1, 5.8],
+      ["6th", 4.3, 4.5],
+      ["7th", 3.2, 3.6],
+      ["8th", 2.6, 2.8],
+      ["9th", 1.7, 2.2],
+      ["10th", 1.2, 1.4]
+     ],
+     "ticks": [
+      "1st",
+      "4th",
+      "7th",
+      "10th"
+     ]
+    }
+   },
+   {
+    "h": "The price of a model you can read",
+    "text": [
+     "Banks often prefer a points scorecard, because every line can be read and challenged. Mine has 15 variables, and its Gini is 0.483 against 0.546 for gradient boosting. The gap of about 0.06 is well outside sampling noise (95% interval 0.056 to 0.070)."
+    ],
+    "chart": {
+     "type": "bar",
+     "title": "Gini on the test loans",
+     "unit": "",
+     "decimals": 3,
+     "source": "Own calculations",
+     "rows": [
+      ["Gradient boosting", 0.546, 1],
+      ["Points scorecard", 0.483, 0]
+     ]
+    }
+   },
+   {
+    "h": "From default risk to expected loss",
+    "text": ["I link US card charge-offs to unemployment and GDP growth, build three scenarios for the next three years and shift every loan’s default probability with them. Weighted 50/30/20, the 12-month IFRS 9 expected credit loss is 4.99% of exposure.", "Two more points of unemployment raise it by 11.4%. Ten points of loss given default move it by 15.4%, so that assumption matters more than a two-point rise in unemployment."],
+    "chart": {
+     "type": "bar",
+     "title": "12-month expected credit loss, in % of exposure",
+     "unit": "%",
+     "decimals": 2,
+     "source": "Home Credit data; FRED macro series; own scenarios",
+     "rows": [
+      ["Baseline", 4.59, 0],
+      ["Adverse", 5.14, 0],
+      ["Severely adverse", 5.78, 0],
+      ["Weighted", 4.99, 1]
+     ]
+    }
+   }
+  ],
+  "limits": "The data have no recoveries or payment history, so loss given default (65%) and exposure are assumptions. The macro link comes from US card charge-offs, not from this loan book.",
+  "run": "git clone https://github.com/davidepellegrino-stack/credit-scoring-model\ncd credit-scoring-model\npip install -r requirements.txt\npython src/run_home_credit.py",
+  "facts": [
+   ["Methods", "Gradient boosting, logistic regression, calibration, weight of evidence scorecard, cross-validation, IFRS 9 staging and expected credit loss"],
+   ["Tools", "Python, tested on every push"]
+  ],
+  "card_chart": {
+   "type": "bar",
+   "title": "Default rate by predicted risk, riskiest tenth first",
+   "unit": "%",
+   "decimals": 1,
+   "rows": [
+    ["1st tenth", 29.1, 1],
+    ["2nd", 15.1, 0],
+    ["3rd", 10.2, 0],
+    ["5th", 6.1, 0],
+    ["10th", 1.2, 0]
+   ]
+  }
+ },
+ {
+  "slug": "sanctions-privacy-coins",
+  "repo": "sanctions-privacy-coins",
+  "name": "Sanctions and privacy coins",
+  "date": "2026-12-24",
+  "title": "Sanctions did not move privacy coin prices, but volumes fell",
+  "number": "−63%",
+  "number_label": "privacy coin volumes against Bitcoin and Ethereum after the EU’s sixth sanctions package",
+  "card_number": "37 events",
+  "card": "My M1 thesis asks whether sanctions move privacy coins, with an event study and a difference-in-differences on events collected by hand. Prices barely react, while volumes fall after two shocks. With five assets the inference is approximate.",
+  "desc": "M1 thesis: do sanctions announcements move Monero, Zcash and Dash? An event study and a difference-in-differences on 37 announcements collected by hand.",
+  "sections": [
+   {
+    "h": "The question",
+    "text": [
+     "Monero, Zcash and Dash offer ways to hide who pays whom. If sanctioned users moved to them, prices or volumes should react when sanctions are announced. For my M1 thesis, supervised by Prof. Olena Havrylchyk, I collected 37 announcements by hand from US, EU and UN sources, from 2014 to 2026."
+    ]
+   },
+   {
+    "h": "Prices did not react",
+    "text": [
+     "I measure how much each coin moved beyond what Bitcoin explains, over three windows. None of the nine averages is statistically different from zero: the smallest p-value is 0.35. A second test, based on ranks, agrees."
+    ],
+    "chart": {
+     "type": "bar",
+     "title": "Average cumulative abnormal return, by coin and window in days (none significant)",
+     "unit": "%",
+     "decimals": 2,
+     "source": "Yahoo Finance daily prices",
+     "rows": [
+      ["Monero, −1 to +1", -0.78, 0],
+      ["Monero, −5 to +5", 0.11, 0],
+      ["Monero, −5 to +30", -2.14, 0],
+      ["Zcash, −1 to +1", 0.16, 0],
+      ["Zcash, −5 to +5", 0.01, 0],
+      ["Zcash, −5 to +30", 0.38, 0],
+      ["Dash, −1 to +1", 0.0, 0],
+      ["Dash, −5 to +5", 1.43, 0],
+      ["Dash, −5 to +30", 1.74, 0]
+     ]
+    }
+   },
+   {
+    "h": "Volumes fell",
+    "text": ["Trading volumes tell another story. I compare the three privacy coins with Bitcoin and Ethereum in the 180 days before and after each event. After the EU’s sixth package against Russia, privacy coin volumes fell by about 63% relative to the other two. After the failed UN vote on North Korea they fell by about 64%.", "That is the opposite of a rush into privacy coins. One reading is that sanctioned users prefer stablecoins, which I do not test here."],
+    "chart": {
+     "type": "bar",
+     "title": "Change in privacy coin volumes against Bitcoin and Ethereum",
+     "unit": "%",
+     "decimals": 0,
+     "source": "Yahoo Finance daily volumes",
+     "rows": [
+      ["EU sixth package", -63, 1],
+      ["Failed UN vote, North Korea", -64, 1],
+      ["25 events together", -25, 0]
+     ]
+    }
+   },
+   {
+    "h": "How sure can I be?",
+    "text": ["Only five assets enter the comparison, so the usual standard errors are too optimistic. For the sixth package the p-value is below 0.001 with the standard formula, about 0.03 with a bootstrap made for few groups, and 0.10 when I reassign the treatment in every possible way.", "I read the volume result as evidence, not as proof. The repository lists what I corrected after the thesis was submitted."]
+   }
+  ],
+  "limits": "Three privacy coins and two comparison assets. Their returns start in November 2017, so only 25 events have enough data to be estimated, and trading became thinner after some exchanges delisted these coins.",
+  "run": "git clone https://github.com/davidepellegrino-stack/sanctions-privacy-coins\ncd sanctions-privacy-coins\npip install -r requirements.txt\npython src/run_all.py",
+  "facts": [
+   ["Methods", "Market-model event study, BMP and Corrado tests, difference-in-differences with fixed effects, wild cluster bootstrap, randomisation inference"],
+   ["Tools", "Python, tested on every push"]
+  ],
+  "card_chart": {
+   "type": "bar",
+   "title": "Privacy coin volumes against Bitcoin and Ethereum",
+   "unit": "%",
+   "decimals": 0,
+   "rows": [
+    ["EU 6th package", -63, 1],
+    ["Failed UN vote, North Korea", -64, 1],
+    ["25 events together", -25, 0]
+   ]
+  }
+ }
+]

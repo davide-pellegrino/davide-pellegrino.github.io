@@ -1,7 +1,7 @@
 """Builds davide-pellegrino.github.io from the event-window repository.
 
 Every numbered folder of event-window becomes one page, and so does every folder in posts/
-(short pieces without code). The text and the chart come from the folder's site.json; without
+(short pieces without code). The project pages come from projects.json, the CV from cv.json. The text and the chart come from the folder's site.json; without
 a valid one, a numbered folder falls back to its README table row, so a new analysis always
 appears. Standard library only.
 
@@ -16,6 +16,8 @@ CODE = 'https://github.com/davidepellegrino-stack'
 LINKEDIN = 'https://www.linkedin.com/in/pellegrino-davide/'
 HERE = os.path.dirname(os.path.abspath(__file__))
 esc = html.escape
+PROJECTS = json.load(open(os.path.join(HERE, 'projects.json'), encoding='utf-8'))
+RESERVED = {'method', 'og', 'cv', *(p['slug'] for p in PROJECTS)}
 NOW = dt.datetime.now(dt.timezone.utc)
 
 
@@ -28,7 +30,7 @@ def check(d):
     """Raise ValueError if a site.json cannot make a good page."""
     for k, n in (('slug', 60), ('date', 10), ('theme', 24), ('title', 110), ('number', 14), ('number_label', 90), ('limits', 500)):
         if not isinstance(d.get(k), str) or not d[k].strip() or len(d[k]) > n: raise ValueError(f'"{k}" is missing, empty or longer than {n} characters')
-    if not re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', d['slug']) or d['slug'] in ('method', 'og'): raise ValueError('"slug" must be lower-case words joined by hyphens')
+    if not re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', d['slug']) or d['slug'] in RESERVED: raise ValueError('"slug" must be lower-case words joined by hyphens, and not the name of another page')
     dt.date.fromisoformat(d['date'])
     if not isinstance(d.get('text'), list) or not 1 <= len(d['text']) <= 6 or not all(isinstance(p, str) and p.strip() for p in d['text']): raise ValueError('"text" must be a list of one to six paragraphs')
     for x in d.get('sources', []):
@@ -43,6 +45,17 @@ def check_chart(c):
     if not isinstance(rows, list) or len(rows) < 2 or (c['type'] == 'line' and not 1 <= m <= 3): raise ValueError('the chart needs at least two rows (and one to three series for a line)')
     for r in rows:
         if not isinstance(r, list) or len(r) < 1 + m or not all(isinstance(x, (int, float)) and math.isfinite(x) for x in r[1:1 + m]): raise ValueError(f'bad chart row: {r}')
+
+
+def shape(c):
+    """The chart of a site.json or of a project, in the short form that the drawing code uses."""
+    m = len(c['series']) if c['type'] == 'line' else 1
+    rows = [[str(r[0]), *r[1:1 + m]] + ([1 if len(r) > 2 and r[2] else 0] if c['type'] != 'line' else []) for r in c['rows']]
+    neg = any(x < 0 for r in rows for x in r[1:1 + m])
+    return dict(t=c['type'], u=c.get('unit', ''), d=int(c.get('decimals', 1)), plus=bool(c.get('show_plus') or neg), title=c['title'], src=c.get('source', ''), v=rows, names=c.get('series', ['Value']), ticks=c.get('ticks', []), zero=bool(c.get('from_zero')))
+
+
+def curly(s): return re.sub(r"(?<=\w)'", '’', s)
 
 
 def check_file(path):
@@ -92,13 +105,11 @@ def load(repo):
             if c is not None: check_chart(c)
         except Exception as e:
             warn(f'{f}: chart not used: {e}'); c = None
-        if c:
-            m = len(c['series']) if c['type'] == 'line' else 1
-            rows = [[str(r[0]), *r[1:1 + m]] + ([1 if len(r) > 2 and r[2] else 0] if c['type'] != 'line' else []) for r in c['rows']]
-            neg = any(x < 0 for r in rows for x in r[1:1 + m])
-            c = dict(t=c['type'], u=c.get('unit', ''), d=int(c.get('decimals', 1)), plus=bool(c.get('show_plus') or neg), title=c['title'], src=c['source'], v=rows, names=c.get('series', ['Value']), ticks=c.get('ticks', []), zero=bool(c.get('from_zero')))
+        if c: c = shape(c)
+        for k in ('title', 'number_label', 'limits'): d[k] = curly(d[k])
+        d['text'] = [curly(x) for x in d['text']]
         py = sorted(x for x in os.listdir(os.path.join(repo, f)) if x.endswith('.py'))
-        items.append(dict(d, folder=f, c=c, py=py[0] if py else None, day=dt.date.fromisoformat(d['date'])))
+        items.append(dict(d, folder=f, c=c, py=py[0] if py else None, study=bool(d.get('event_study', py and py[0].startswith('event_study'))), day=dt.date.fromisoformat(d['date'])))
     items.sort(key=lambda a: (a['day'], a['folder']))
     return items, pending
 
@@ -153,8 +164,8 @@ def js_chart(a):
 
 def head(title, desc, path, kind='website', image='home', extra=''):
     u = BASE + path; full = title if 'Davide Pellegrino' in title else f'{title} | Davide Pellegrino'
-    person = {'@type': 'Person', 'name': 'Davide Pellegrino', 'url': BASE + '/', 'jobTitle': 'M2 Financial Economics student', 'affiliation': {'@type': 'CollegeOrUniversity', 'name': 'Université Paris 1 Panthéon-Sorbonne'}, 'sameAs': [LINKEDIN, CODE]}
-    ld = {'@context': 'https://schema.org', **person} if kind == 'website' else {'@context': 'https://schema.org', '@type': 'Article', 'headline': title, 'description': desc, 'url': u, 'image': f'{BASE}/og/{image}.png', 'datePublished': extra, 'author': person}
+    person = {'@type': 'Person', 'name': 'Davide Pellegrino', 'url': BASE + '/', 'jobTitle': 'M2 Financial Economics student', 'affiliation': {'@type': 'CollegeOrUniversity', 'name': 'Université Paris 1 Panthéon-Sorbonne'}, 'alumniOf': {'@type': 'CollegeOrUniversity', 'name': 'University of Bologna'}, 'knowsAbout': ['Market risk', 'Credit risk', 'Event studies', 'Value-at-Risk', 'Financial econometrics'], 'knowsLanguage': ['it', 'en', 'fr'], 'sameAs': [LINKEDIN, CODE]}
+    ld = {'@context': 'https://schema.org', '@type': 'ProfilePage', 'url': u, 'mainEntity': person} if kind == 'profile' else {'@context': 'https://schema.org', **person} if kind == 'website' else {'@context': 'https://schema.org', '@type': 'Article', 'headline': title, 'description': desc, 'url': u, 'image': f'{BASE}/og/{image}.png', 'datePublished': extra, 'author': person}
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>{esc(full)}</title>
@@ -162,7 +173,7 @@ def head(title, desc, path, kind='website', image='home', extra=''):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1238d6">
 <link rel="canonical" href="{u}">
-<meta property="og:type" content="{kind}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{u}"><meta property="og:site_name" content="Davide Pellegrino"><meta property="og:image" content="{BASE}/og/{image}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="{"website" if kind == "website" else "article" if kind == "article" else "profile"}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{u}"><meta property="og:site_name" content="Davide Pellegrino"><meta property="og:image" content="{BASE}/og/{image}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/atom+xml" title="Event Window" href="/feed.xml">
@@ -171,14 +182,19 @@ def head(title, desc, path, kind='website', image='home', extra=''):
 '''
 
 
-TOP = f'''<header class="blue top"><div class="wrap"><nav aria-label="Main"><a class="me" href="/">Davide Pellegrino</a><a href="/#analyses">Analyses</a><a href="/#projects">Projects</a><a href="/#about">About</a><a href="/method/">Method</a><a class="out-link" href="{CODE}">GitHub</a><a class="out-link" href="{LINKEDIN}">LinkedIn</a></nav></div></header>
+MENU = (('/#analyses', 'Analyses'), ('/#projects', 'Projects'), ('/#about', 'About'), ('/cv/', 'CV'), ('/method/', 'Method'))
+
+
+def top(here=''):
+    links = ''.join(f'<a href="{u}"{" aria-current=page" if u == here else ""}>{t}</a>' for u, t in MENU)
+    return f'''<header class="blue top"><div class="wrap"><nav aria-label="Main"><a class="me" href="/">Davide Pellegrino</a>{links}<a class="out-link" href="{CODE}">GitHub</a><a class="out-link" href="{LINKEDIN}">LinkedIn</a></nav></div></header>
 '''
 
 
-def foot(charts=(), script=''):
+def foot(charts=(), script='', cv=True):
     data = json.dumps({a['slug']: js_chart(a) for a in charts if a['c'] and a['c']['t'] != 'bar'}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     return f'''
-<footer class="blue band" id="contact"><div class="wrap"><div class="g"><h2>Available from June 2027</h2><div><p>I am looking for an internship or a first role in financial markets, risk and investments. LinkedIn is the fastest way to reach me.</p><p style="margin-top:20px"><a class="btn" href="{LINKEDIN}">Message me on LinkedIn</a></p></div></div>
+<footer class="blue band" id="contact"><div class="wrap"><div class="g"><h2>Available from June 2027</h2><div><p>I am looking for an internship of up to six months or a first role in financial markets, risk and investments. I am an EU citizen, based in Paris. LinkedIn is the fastest way to reach me.</p><p class="go"><a class="btn" href="{LINKEDIN}">Message me on LinkedIn</a>{"<a href=/cv/>Read my CV</a>" if cv else ""}</p></div></div>
 <div class="fine"><span>Descriptive analysis of past prices, not investment advice.</span><a href="{LINKEDIN}">LinkedIn</a><a href="{CODE}">GitHub</a><a href="/feed.xml">Feed</a></div></div></footer>
 <div id="tip" hidden></div>
 <script>const C={data};{script}</script>
@@ -202,13 +218,10 @@ def home(A, repo):
     last = A[-1]; L, e, n = lab(repo); themes = ['All'] + sorted({a['theme'] for a in A})
     pre = [('Day of the hack', e, e), ('First two days', e, e + 1), ('The week after', e, min(n, e + 7)), ('Ten days before', 0, e - 1)]
     rows = ''.join(f'<a class="row" href="/{a["slug"]}/" data-k="{esc(a["theme"])}" data-s="{esc(" ".join([a["title"], a["theme"], a["number"], a["number_label"], long_date(a["day"])]).lower())}">{mini(a["c"])}<div class="t"><h3{"" if a is last else f""" style="view-transition-name:t-{a["slug"]}" """}>{esc(a["title"])}</h3><span>{long_date(a["day"])}, {esc(a["theme"].lower() if a["theme"] != "IPOs" else "IPOs")}</span></div><b class="num">{esc(a["number"])}</b></a>' for a in reversed(A))
-    P = [('2,028 days', 'Market risk engine', 'Five models forecast one-day Value-at-Risk and Expected Shortfall for eight stocks, tested out of sample. The normal models are rejected. GARCH-t and filtered historical simulation get the number of extreme losses right, but those losses still come in clusters.', 'portfolio-risk-analyzer', 'Days beyond the 99% VaR (20 expected)', dict(t='bar', u='', d=0, plus=False, v=[['Normal', 44, 0], ['EWMA normal', 44, 0], ['Historical', 31, 0], ['GARCH-t', 24, 1], ['Filtered historical', 20, 1]])),
-         ('307,511 loans', 'Credit scoring and expected loss', 'A default model on real consumer loans (test AUC 0.773) with a scorecard that can be read line by line, then IFRS 9 expected credit loss under three macro scenarios: 4.99% of exposure, with every assumption stated.', 'credit-scoring-model', 'Default rate by predicted risk, riskiest tenth first', dict(t='bar', u='%', d=1, plus=False, v=[['1st tenth', 29.1, 1], ['2nd', 15.1, 0], ['3rd', 10.2, 0], ['5th', 6.1, 0], ['10th', 1.2, 0]])),
-         ('37 events', 'Sanctions and privacy coins', 'My M1 thesis asks whether sanctions move privacy coins, with an event study and a difference-in-differences on events collected by hand. Prices barely react, while volumes fall after two shocks. With five assets the inference is approximate.', 'sanctions-privacy-coins', 'Privacy coin volumes against Bitcoin and Ethereum', dict(t='bar', u='%', d=0, plus=True, v=[['EU 6th package', round((math.exp(-1.00) - 1) * 100), 1], ['Failed UN vote, North Korea', round((math.exp(-1.03) - 1) * 100), 1], ['25 events together', round((math.exp(-.29) - 1) * 100), 0]]))]
-    proj = ''.join(f'<article><div class="num">{n}</div><h3>{t}</h3><p>{p}</p><figure><p class="cap" style="font-size:15.5px;margin-bottom:12px">{cap}</p>{bars(c)}</figure><p><a href="{CODE}/{r}">Code and results</a></p></article>' for n, t, p, r, cap, c in P)
+    proj = ''.join(f'<article><div class="num">{esc(p["card_number"])}</div><h3><a href="/{p["slug"]}/">{esc(p["name"])}</a></h3><p>{esc(p["card"])}</p><figure><p class="cap" style="font-size:15.5px;margin-bottom:12px">{esc(p["card_chart"]["title"])}</p>{bars(shape(p["card_chart"]))}</figure><p class="two"><a href="/{p["slug"]}/">Read the project</a><a href="{CODE}/{p["repo"]}">Code</a></p></article>' for p in PROJECTS)
     lead = last['text'][1] if len(last['text']) > 2 and len(last['text'][0]) < 90 else last['text'][0]
-    return head('Davide Pellegrino, financial economics', 'M2 Financial Economics student at Paris 1 Panthéon-Sorbonne. Every week I take one market event, measure it with real data and publish the result with the code.', '/') + TOP + f'''<main id="main">
-<section class="blue hero"><div class="wrap"><div class="say"><h1>I measure how markets react to events</h1><div><p>I am finishing an M2 in Financial Economics at Université Paris 1 Panthéon-Sorbonne. Every week I take one market event, measure it with real data and publish the result with the code.</p><p>Available from June 2027 for an internship or a first role in financial markets, risk and investments.</p><div class="go"><a class="btn" href="{LINKEDIN}">Message me on LinkedIn</a><a href="#analyses">Read the analyses</a></div></div></div>
+    return head('Davide Pellegrino, financial economics', 'M2 Financial Economics student at Paris 1 Panthéon-Sorbonne. Every week I take one market event, measure it with real data and publish the result with the code.', '/') + top() + f'''<main id="main">
+<section class="blue hero"><div class="wrap"><div class="say"><h1>I measure how markets react to events</h1><div><p>I am finishing an M2 in Financial Economics at Université Paris 1 Panthéon-Sorbonne. Every week I take one market event, measure it with real data and publish the result with the code.</p><p>Available from June 2027 for an internship or a first role in financial markets, risk and investments.</p><div class="go"><a class="btn" href="{LINKEDIN}">Message me on LinkedIn</a><a href="/cv/">Read my CV</a></div></div></div>
 <div class="lab"><div class="read"><h2>Drag the window over the Binance hack</h2><p>About $6.3bn left the exchange on 29 October 2026. The bars show how much BNB, its own token, moved each day beyond what Bitcoin explains.</p><output class="num" id="car">−5.3%</output><p class="out" id="lab-say" aria-live="polite">Move of BNB that Bitcoin does not explain, on 29 Oct. <b>Statistically significant</b> (t = −3.75).</p></div>
 <div><svg class="ch" id="lab" height="340" role="group" aria-label="Daily abnormal return of BNB from 19 October to 5 November 2026, with an adjustable event window"></svg><div class="pre" id="pre" role="group" aria-label="Ready-made windows">{''.join(f'<button type="button" class="chip" data-a="{a}" data-z="{z}" aria-pressed="{str(a == e and z == e).lower()}">{t}</button>' for t, a, z in pre)}</div></div></div></div></section>
 
@@ -222,36 +235,74 @@ def home(A, repo):
 <div><h3>Education</h3><dl><dt>M2 Financial Economics</dt><dd>Université Paris 1 Panthéon-Sorbonne, 2026 to 2027</dd><dt>M1 Economics</dt><dd>Université Paris 1 Panthéon-Sorbonne, 2025 to 2026. Thesis supervised by Prof. Olena Havrylchyk</dd><dt>BSc Economics and Management</dt><dd>University of Bologna, 2025, with a semester in Brussels</dd></dl></div>
 <div><h3>Working with people</h3><dl><dt>Flood volunteer network, Forlì, 2023</dt><dd>I founded it when the floods hit and ran it with the local Red Cross, leading about 1,700 volunteers</dd><dt>Student spokesperson, Bologna</dt><dd>I spoke for about 1,200 students with professors and course management</dd><dt>World Bank Group Youth Summit 2025</dt><dd>One of 50 delegates selected worldwide</dd></dl></div>
 <div><h3>Skills</h3><dl><dt>Methods</dt><dd>Event studies, VaR and Expected Shortfall, backtesting, GARCH, difference-in-differences, credit scoring</dd><dt>Tools</dt><dd>Python, R, Stata, SQL, Excel with VBA, Power BI, Bloomberg Terminal</dd><dt>Languages</dt><dd>Italian (native), English (C2), French (B1)</dd><dt>Certificates</dt><dd>Bloomberg Market Concepts, Bloomberg ESG</dd></dl></div>
-</div></div></section>
+</div><p style="margin-top:36px"><a href="/cv/">Read my full CV</a></p></div></section>
 </main>''' + foot([last], 'const LAB=' + json.dumps({**L, 'from': e, 'to': e}, separators=(',', ':')))
+
+
+def figure(a, h=420, table=True):
+    """Chart with its title, its source and, where the picture needs one, a table of the numbers."""
+    c = a['c']
+    rows = ''.join('<tr><td>' + esc(r[0]) + '</td>' + (''.join(f'<td data-v="{x}">{fm(x, c)}</td>' for x in r[1:]) if c['t'] == 'line' else f'<td data-v="{r[1]}">{fm(r[1], c)}</td>') + '</tr>' for r in c['v'])
+    dated = c['t'] == 'line' and re.search('[0-9]', c['v'][0][0]) and ' ' in c['v'][0][0]
+    numbers = f'<details><summary>Show the numbers</summary><div class="tw"><table><thead><tr><th>{"Date" if dated else "Item"}</th>{"".join(f"<th>{esc(n)}</th>" for n in c["names"])}</tr></thead><tbody>{rows}</tbody></table></div></details>' if table else ''
+    return f'<figure><p class="cap">{esc(c["title"])}</p>{chart(a, h)}<figcaption>Source: {esc(c["src"])}.{"" if c["src"].startswith("Own ") else " Own calculations."}</figcaption>{numbers}</figure>'
+
+
+def code_box(run): return f'<div class="code"><pre id="run">{esc(run)}</pre><button type="button" class="chip" data-copy="run">Copy</button></div>' if run else ''
 
 
 def article(A, i):
     a = A[i]; c = a['c']; p = A[i - 1] if i else None; q = A[i + 1] if i + 1 < len(A) else None
-    fig = ''
-    if c:
-        rows = ''.join('<tr><td>' + esc(r[0]) + '</td>' + (''.join(f'<td data-v="{x}">{fm(x, c)}</td>' for x in r[1:]) if c['t'] == 'line' else f'<td data-v="{r[1]}">{fm(r[1], c)}</td>') + '</tr>' for r in c['v'])
-        fig = f'<figure><p class="cap">{esc(c["title"])}</p>{chart(a, 420)}<figcaption>Source: {esc(c["src"])}. Own calculations.</figcaption><details><summary>Show the numbers</summary><div class="tw"><table><thead><tr><th>{"Date" if c["t"] == "line" else "Item"}</th>{"".join(f"<th>{esc(n)}</th>" for n in c["names"])}</tr></thead><tbody>{rows}</tbody></table></div></details></figure>'
+    fig = figure(a) if c else ''
     run = f'git clone {CODE}/event-window\ncd event-window/{a["folder"]}\npip install -r ../requirements.txt\npython {a["py"]}' if a['py'] else ''
     nav = lambda x, l: f'<a href="/{x["slug"]}/"><small>{l}</small>{esc(x["title"])}</a>' if x else '<span></span>'
     desc = a['text'][0] if len(a['text'][0]) <= 200 else a['text'][0][:197].rsplit(' ', 1)[0] + '…'
-    return head(a['title'], desc, f'/{a["slug"]}/', 'article', a['slug'], a['date']) + TOP + f'''<main id="main"><header class="blue head"><div class="wrap"><a class="back" href="/#analyses">All analyses</a><div class="g"><h1 style="view-transition-name:t-{a["slug"]}">{esc(a["title"])}</h1><div>{big(a["number"])}<p>{esc(a["number_label"])}</p></div></div></div></header>
+    return head(a['title'], desc, f'/{a["slug"]}/', 'article', a['slug'], a['date']) + top() + f'''<main id="main"><header class="blue head"><div class="wrap"><a class="back" href="/#analyses">All analyses</a><div class="g"><h1 style="view-transition-name:t-{a["slug"]}">{esc(a["title"])}</h1><div>{big(a["number"])}<p>{esc(a["number_label"])}</p></div></div></div></header>
 <div class="band art"><div class="wrap">{fig}
 <div class="body"><div class="txt">{''.join(f'<p>{esc(x)}</p>' for x in a['text'])}<p class="lim"><b>What this does not show.</b> {esc(a['limits'])}</p><p class="meta" style="margin-top:24px"><time datetime="{a["date"]}">{long_date(a["day"])}</time>, by Davide Pellegrino</p></div>
-<aside class="side"><h2>{'Check the result' if a['py'] else 'Sources'}</h2>{f'<div class="code"><pre id="run">{esc(run)}</pre><button type="button" class="chip" data-copy="run">Copy</button></div>' if run else ''}<ul>{f'<li><a href="{CODE}/event-window/tree/main/{a["folder"]}">Code, data and method on GitHub</a></li>' if a['py'] else ''}{f'<li><button type="button" data-csv="{a["slug"]}">Download the chart data (CSV)</button></li>' if c else ''}{f'<li><a href="/method/">How an event study works</a></li>' if a['py'] else ''}{''.join(f'<li><a href="{esc(x["url"])}">{esc(x["label"])}</a></li>' for x in a.get('sources', []))}</ul></aside></div>
+<aside class="side"><h2>{'Check the result' if a['py'] else 'Sources'}</h2>{code_box(run)}<ul>{f'<li><a href="{CODE}/event-window/tree/main/{a["folder"]}">Code, data and method on GitHub</a></li>' if a['py'] else ''}{f'<li><button type="button" data-csv="{a["slug"]}">Download the chart data (CSV)</button></li>' if c else ''}{'<li><a href="/method/">How an event study works</a></li>' if a['study'] else ''}{''.join(f'<li><a href="{esc(x["url"])}">{esc(x["label"])}</a></li>' for x in a.get('sources', []))}</ul></aside></div>
 <nav class="pn" aria-label="More analyses">{nav(p, 'Previous')}{nav(q, 'Next')}</nav></div></div></main>''' + foot([a])
 
 
 def method():
     mi = lambda s: f'<mi>{s}</mi>'; sub = lambda x, y: f'<msub>{x}<mrow>{y}</mrow></msub>'
     M = lambda s: f'<div class="eq"><math><mstyle displaystyle="true">{s}</mstyle></math></div>'
-    return head('How an event study works', 'The method behind the analyses: a market model estimated before the event, the abnormal return, the t-statistic, and what the result cannot show.', '/method/') + TOP + f'''<main id="main"><header class="blue head"><div class="wrap"><a class="back" href="/">Home</a><div class="g"><h1>How an event study works</h1><p style="color:#fff">A price moves for many reasons at once. An event study separates the part that the whole market explains from the part that belongs to the event.</p></div></div></header>
+    return head('How an event study works', 'The method behind my event studies: a market model estimated before the event, the abnormal return, the t-statistic, and what the result cannot show.', '/method/') + top('/method/') + f'''<main id="main"><header class="blue head"><div class="wrap"><a class="back" href="/">Home</a><div class="g"><h1>How an event study works</h1><p style="color:#fff">A price moves for many reasons at once. An event study separates the part that the whole market explains from the part that belongs to the event.</p></div></div></header>
 <div class="band art"><div class="wrap"><div class="tl" role="img" aria-label="Timeline: 180 trading days of estimation, a gap of about 20 days, then the event window"><div><b>Estimation window</b><span>180 trading days, from day −200 to day −20</span></div><div class="gap"><b>Gap</b><span>20 days left out</span></div><div class="ev"><b>Event window</b><span>day 0 and the days around it</span></div></div>
 <section class="met"><h2>Learn the normal relationship</h2><div><p>On the estimation window I fit a market model: how much the asset usually moves when its benchmark moves. The gap before the event keeps early leaks out of the estimate.</p>{M(sub(mi("R"), "<mi>i</mi><mi>t</mi>") + "<mo>=</mo>" + mi("α") + "<mo>+</mo>" + mi("β") + sub(mi("R"), "<mi>m</mi><mi>t</mi>") + "<mo>+</mo>" + sub(mi("ε"), "<mi>t</mi>"))}</div></section>
-<section class="met"><h2>Subtract it on the day of the event</h2><div><p>The abnormal return is what remains once the expected move is taken away. Adding it up over several days gives the cumulative abnormal return, the figure in large type on most pages.</p>{M(sub(mi("AR"), "<mi>t</mi>") + "<mo>=</mo>" + sub(mi("R"), "<mi>i</mi><mi>t</mi>") + "<mo>−</mo><mo>(</mo>" + mi("α") + "<mo>+</mo>" + mi("β") + sub(mi("R"), "<mi>m</mi><mi>t</mi>") + "<mo>)</mo><mo>,</mo><mspace width='1em'/>" + mi("CAR") + "<mo>=</mo><mo>∑</mo>" + sub(mi("AR"), "<mi>t</mi>"))}</div></section>
+<section class="met"><h2>Subtract it on the day of the event</h2><div><p>The abnormal return is what remains once the expected move is taken away. Adding it up over several days gives the cumulative abnormal return, the figure in large type on the event study pages.</p>{M(sub(mi("AR"), "<mi>t</mi>") + "<mo>=</mo>" + sub(mi("R"), "<mi>i</mi><mi>t</mi>") + "<mo>−</mo><mo>(</mo>" + mi("α") + "<mo>+</mo>" + mi("β") + sub(mi("R"), "<mi>m</mi><mi>t</mi>") + "<mo>)</mo><mo>,</mo><mspace width='1em'/>" + mi("CAR") + "<mo>=</mo><mo>∑</mo>" + sub(mi("AR"), "<mi>t</mi>"))}</div></section>
 <section class="met"><h2>Ask whether it could be noise</h2><div><p>The t-statistic compares the result with the usual daily noise of the asset, over a window of L days. Beyond about 1.96 in either direction, a move this large would be rare without an event.</p>{M("<mi>t</mi><mo>=</mo><mfrac><mi>CAR</mi><mrow>" + sub(mi("σ"), "<mi>ε</mi>") + "<msqrt><mi>L</mi></msqrt></mrow></mfrac>")}<p>On the home page you can drag the window over the Binance hack and watch this number change.</p></div></section>
 <section class="met"><h2>Know what it cannot show</h2><div><p>A window contains every piece of news of those days, so the result is a reaction, not proof of a cause. If the event also moved the benchmark, the estimate is usually too small. One event is one observation.</p><p>Some analyses need another tool. New listings have no past, so they are compared directly with the market. Slow effects use a monthly regression. Drawdowns and clusters are counted, not estimated. Each repository folder says which method was used.</p></div></section>
-<section class="met"><h2>Where it comes from</h2><div><p>MacKinlay, A. C. (1997). Event Studies in Economics and Finance. Journal of Economic Literature 35(1), 13–39. I used the same set-up in my <a href="{CODE}/sanctions-privacy-coins">M1 thesis on sanctions and privacy coins</a>.</p></div></section></div></div></main>''' + foot()
+<section class="met"><h2>Where it comes from</h2><div><p>MacKinlay, A. C. (1997). Event Studies in Economics and Finance. Journal of Economic Literature 35(1), 13–39. I used the same set-up in my <a href="/sanctions-privacy-coins/">M1 thesis on sanctions and privacy coins</a>.</p></div></section></div></div></main>''' + foot()
+
+
+def project(k):
+    """One page for each research project: a short section and a chart for each finding."""
+    p = PROJECTS[k]; draw = []; body = ''
+    for i, x in enumerate(p['sections']):
+        t = ''.join(f'<p>{esc(q)}</p>' for q in x['text'])
+        if x.get('chart'):
+            check_chart(x['chart']); a = dict(slug=f'{p["slug"]}-{i}', c=shape(x['chart'])); draw.append(a)
+            body += f'<section><div><h2>{esc(x["h"])}</h2>{t}</div>{figure(a, 330, a['c']['t'] != 'bar')}</section>'
+        else: body += f'<section><h2>{esc(x["h"])}</h2><div>{t}</div></section>'
+    others = [q for q in PROJECTS if q is not p]
+    facts = ''.join(f'<dt>{esc(a)}</dt><dd>{esc(b)}</dd>' for a, b in p['facts'])
+    return head(p['title'], p['desc'], f'/{p["slug"]}/', 'article', p['slug'], p['date']) + top() + f'''<main id="main"><header class="blue head"><div class="wrap"><a class="back" href="/#projects">All projects</a><div class="g"><h1>{esc(p["title"])}</h1><div>{big(p["number"])}<p>{esc(p["number_label"])}</p></div></div></div></header>
+<div class="band art"><div class="wrap"><div class="pj">{body}</div>
+<div class="body"><div class="txt"><p><b>What this does not show.</b> {esc(p["limits"])}</p><dl class="facts">{facts}</dl></div>
+<aside class="side"><h2>Check the result</h2>{code_box(p["run"])}<ul><li><a href="{CODE}/{p["repo"]}">Code, tests and every table on GitHub</a></li></ul></aside></div>
+<nav class="pn" aria-label="Other projects">{''.join(f'<a href="/{q["slug"]}/"><small>{esc(q["name"])}</small>{esc(q["title"])}</a>' for q in others)}</nav></div></div></main>''' + foot(draw)
+
+
+def cv():
+    """The CV as a page that prints on one A4 sheet. No phone number and no email address: the page is public."""
+    d = json.load(open(os.path.join(HERE, 'cv.json'), encoding='utf-8'))
+    def item(x):
+        t = f'<a href="{esc(x["url"])}">{esc(x["title"])}</a>' if x.get('url') else esc(x['title'])
+        return f'<div class="it"><div class="when">{esc(x.get("when", ""))}</div><div><h3>{t}</h3>{f"""<p class="meta">{esc(x["place"])}</p>""" if x.get("place") else ""}{"<ul>" + "".join(f"<li>{esc(q)}</li>" for q in x["points"]) + "</ul>" if x.get("points") else ""}</div></div>'
+    secs = ''.join(f'<section><h2>{esc(x["h"])}</h2><div>{"".join(map(item, x["items"]))}</div></section>' for x in d['sections'])
+    return head('CV of Davide Pellegrino', d['desc'], '/cv/', 'profile', 'cv') + top('/cv/') + f'''<main id="main"><header class="blue head"><div class="wrap"><a class="back" href="/">Home</a><div class="g"><h1>Davide Pellegrino</h1><div><p style="color:#fff">{esc(d["profile"])}</p><p class="line">{esc(d["line"])}</p><p class="go"><button type="button" class="btn" data-print>Print or save as PDF</button><a href="{LINKEDIN}">LinkedIn</a></p></div></div></div></header>
+<div class="band art"><div class="wrap cv">{secs}</div></div></main>''' + foot(cv=False)
 
 
 OG = '''<!DOCTYPE html><meta charset="utf-8"><style>@font-face{{font-family:Archivo;src:url(file://{font});font-weight:400 800;font-stretch:100% 125%}}
@@ -265,6 +316,8 @@ svg{{position:absolute;right:64px;bottom:112px;width:{sw}px;height:200px;color:#
 def og_pages(A, repo):
     font = os.path.join(HERE, 'src/archivo.woff2'); L, e, n = lab(repo)
     out = {a['slug']: OG.format(font=font, size=66 if len(a['title']) < 62 else 58, big=118 if len(a['number']) < 9 else 92, sw=470 if len(a['number']) < 9 else 400, title=esc(a['title']), pic=mini(a['c'], 470, 200, ''), number=esc(a['number']), label=esc(a['number_label'])) for a in A}
+    for p in PROJECTS: out[p['slug']] = OG.format(font=font, size=66, big=118 if len(p['number']) < 9 else 92, sw=470, title=esc(p['title']), pic=mini(shape(p['card_chart']), 470, 200, ''), number=esc(p['number']), label=esc(p['number_label'] if len(p['number_label']) < 62 else p['name']))
+    out['cv'] = OG.format(font=font, size=84, big=92, sw=1, title='Davide Pellegrino, CV', pic='', number='June 2027', label='Available for an internship or a first role in markets, risk and investments').replace('<p>Davide Pellegrino</p>', '')
     out['home'] = OG.format(font=font, size=84, big=1, sw=1072, title='I measure how markets react to events', pic=mini(dict(t='column', v=[['', d['ar'], int(d['day'] == 0)] for d in L['days']], names=['']), 1072, 200, '').replace('<svg', '<svg style="height:165px;bottom:98px"'), number='', label='M2 Financial Economics, Paris 1 Panthéon-Sorbonne')
     return out
 
@@ -291,11 +344,12 @@ def build(repo, out):
     def W(p, s):
         p = os.path.join(out, p); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w', encoding='utf-8').write(s)
     for f in ('site.css', 'site.js', 'favicon.svg', 'archivo.woff2'): shutil.copy(os.path.join(HERE, 'src', f), out)
-    W('index.html', home(A, repo)); W('method/index.html', method())
+    W('index.html', home(A, repo)); W('method/index.html', method()); W('cv/index.html', cv())
+    for k, p in enumerate(PROJECTS): W(f'{p["slug"]}/index.html', project(k))
     for i, a in enumerate(A): W(f'{a["slug"]}/index.html', article(A, i))
-    W('404.html', head('Page not found', 'This page does not exist.', '/').replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"') + TOP + '<main id="main"><header class="blue head done"><div class="wrap"><h1>This page does not exist</h1><p style="margin-top:20px"><a class="btn" href="/">Go to the home page</a></p></div></header></main>' + foot())
+    W('404.html', head('Page not found', 'This page does not exist.', '/').replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"') + top() + '<main id="main"><header class="blue head done"><div class="wrap"><h1>This page does not exist</h1><p style="margin-top:20px"><a class="btn" href="/">Go to the home page</a></p></div></header></main>' + foot())
     W('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
-    W('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + f'<url><loc>{BASE}/</loc><lastmod>{A[-1]["date"]}</lastmod></url>\n<url><loc>{BASE}/method/</loc></url>\n' + ''.join(f'<url><loc>{BASE}/{a["slug"]}/</loc><lastmod>{a["date"]}</lastmod></url>\n' for a in reversed(A)) + '</urlset>\n')
+    W('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + f'<url><loc>{BASE}/</loc><lastmod>{A[-1]["date"]}</lastmod></url>\n<url><loc>{BASE}/cv/</loc></url>\n<url><loc>{BASE}/method/</loc></url>\n' + ''.join(f'<url><loc>{BASE}/{p["slug"]}/</loc><lastmod>{p["date"]}</lastmod></url>\n' for p in PROJECTS) + ''.join(f'<url><loc>{BASE}/{a["slug"]}/</loc><lastmod>{a["date"]}</lastmod></url>\n' for a in reversed(A)) + '</urlset>\n')
     W('feed.xml', f'<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom"><title>Event Window, by Davide Pellegrino</title><link href="{BASE}/"/><link rel="self" href="{BASE}/feed.xml"/><id>{BASE}/</id><updated>{A[-1]["date"]}T12:00:00Z</updated><author><name>Davide Pellegrino</name></author>\n' + ''.join(f'<entry><title>{esc(a["title"])}</title><link href="{BASE}/{a["slug"]}/"/><id>{BASE}/{a["slug"]}/</id><updated>{a["date"]}T12:00:00Z</updated><summary>{esc(" ".join(a["text"]))}</summary></entry>\n' for a in reversed(A[-20:])) + '</feed>\n')
     W('version.json', json.dumps(dict(analyses=sha(repo), site=sha(HERE), pending=pending, count=len(A), latest=A[-1]['slug'])) + '\n')
     for k, v in og_pages(A, repo).items(): W(f'og/{k}.html', v)

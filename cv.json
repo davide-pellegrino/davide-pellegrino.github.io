@@ -1,0 +1,141 @@
+{
+ "desc": "M2 Financial Economics student at Paris 1 Panthéon-Sorbonne, available from June 2027 for a role in financial markets, risk and investments.",
+ "profile": "Master’s student in Financial Economics at Paris 1 Panthéon-Sorbonne, looking for a role in financial markets, risk and investments. I publish a weekly market analysis with data and code. I have led about 1,700 volunteers and represented about 1,200 students.",
+ "line": "Paris, France. EU citizen (Italian). Available from June 2027.",
+ "sections": [
+  {
+   "h": "Education",
+   "items": [
+    {
+     "when": "2026 to 2027",
+     "title": "Master’s (M2) in Financial Economics",
+     "place": "Université Paris 1 Panthéon-Sorbonne, taught in English, ends in May 2027",
+     "points": [
+      "Asset Pricing, Financial Market Analysis and Risk Assessment, Behavioural Finance, Sustainable Finance"
+     ]
+    },
+    {
+     "when": "2025 to 2026",
+     "title": "Master’s (M1) in Economics",
+     "place": "Université Paris 1 Panthéon-Sorbonne",
+     "points": [
+      "Thesis: how privacy coins reacted to 37 hand-collected sanctions announcements, supervised by Prof. Olena Havrylchyk"
+     ]
+    },
+    {
+     "when": "2022 to 2025",
+     "title": "BSc in Economics and Management",
+     "place": "University of Bologna, Forlì. Final-year average 27.3/30",
+     "points": [
+      "Erasmus+ semester at EPHEC, Brussels"
+     ]
+    }
+   ]
+  },
+  {
+   "h": "Experience",
+   "items": [
+    {
+     "when": "Since Nov 2026",
+     "title": "Author, Event Window",
+     "url": "/#analyses",
+     "place": "Weekly market analysis",
+     "points": [
+      "I explain one market event a week to more than 7,000 LinkedIn followers, with charts and code online",
+      "Examples: Nvidia’s −13.7% two-day abnormal return on CEO news, SoftBank’s 38.6% CDS-implied default probability, French banks against the OAT–Bund spread over 177 months"
+     ]
+    },
+    {
+     "when": "2024 to 2025",
+     "title": "Student Spokesperson",
+     "place": "University of Bologna",
+     "points": [
+      "Represented about 1,200 students with professors and course management, also from Brussels"
+     ]
+    },
+    {
+     "when": "May 2023",
+     "title": "Founder and Coordinator, Flood Volunteer Network",
+     "place": "Forlì",
+     "points": [
+      "Led about 1,700 volunteers with the local Red Cross, using two WhatsApp groups and a Telegram channel",
+      "Wrote the triage rules that put elderly and vulnerable residents first. Cited by ForlìToday and ParmaToday"
+     ]
+    }
+   ]
+  },
+  {
+   "h": "Projects",
+   "items": [
+    {
+     "title": "Market risk engine",
+     "url": "/market-risk-engine/",
+     "points": [
+      "Five VaR and Expected Shortfall models, backtested on 2,028 days (Kupiec, Christoffersen, Basel traffic light), plus stress tests. Python"
+     ]
+    },
+    {
+     "title": "Credit risk model",
+     "url": "/credit-risk-model/",
+     "points": [
+      "Default model on 307,511 loans (AUC 0.773) and IFRS 9 expected credit loss under three scenarios. Python"
+     ]
+    }
+   ]
+  },
+  {
+   "h": "Leadership and international activities",
+   "items": [
+    {
+     "when": "2026 to 2027",
+     "title": "Una Europa Student Ambassador for Paris 1"
+    },
+    {
+     "when": "2026",
+     "title": "MUNep, European Parliament, Strasbourg",
+     "place": "IMF committee, representing Switzerland"
+    },
+    {
+     "when": "2025",
+     "title": "World Bank Group Youth Summit, Washington",
+     "place": "One of 50 delegates selected worldwide"
+    },
+    {
+     "when": "2025",
+     "title": "Sciences Po Model UN",
+     "place": "United States delegate, Most Improved Delegate award"
+    },
+    {
+     "when": "2025",
+     "title": "All Hands and Hearts, Florida",
+     "place": "Disaster relief volunteer, on site for all of August"
+    }
+   ]
+  },
+  {
+   "h": "Skills",
+   "items": [
+    {
+     "when": "Finance",
+     "title": "Market and credit risk, VaR and Expected Shortfall, derivatives and Greeks, event studies"
+    },
+    {
+     "when": "Tools",
+     "title": "Excel (advanced, VBA), PowerPoint, Bloomberg Terminal, Power BI, Python, R, Stata, SQL"
+    },
+    {
+     "when": "Certificates",
+     "title": "Bloomberg Market Concepts, Bloomberg ESG"
+    },
+    {
+     "when": "Languages",
+     "title": "Italian (native), English (C2; Cambridge C1 Advanced), French (B1, working towards B2)"
+    },
+    {
+     "when": "Interests",
+     "title": "Golf, classical music (conservatory diplomas in cello and piano), Formula 1"
+    }
+   ]
+  }
+ ]
+}
