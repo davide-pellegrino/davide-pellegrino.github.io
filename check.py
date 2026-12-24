@@ -12,7 +12,7 @@ for f in pages:
         path, _, frag = html.unescape(u).partition('#'); t = os.path.join(out, path.strip('/')); t = os.path.join(t, 'index.html') if path.endswith('/') else t
         if not os.path.isfile(t): bad.append(f'{name}: {u} does not exist')
         elif frag and f'id="{frag}"' not in open(t, encoding='utf-8').read(): bad.append(f'{name}: {u} has no such section')
-    data = json.loads(re.search(r'<script>const C=(\{.*?\});(?:const LAB|</script>)', s, re.S)[1])
+    data = json.loads(re.search(r'<script>const C=(\{.*?\});(?:const [A-Z]|</script>)', s, re.S)[1])
     for k in re.findall(r'data-c="([^"]+)"', s):
         if k not in data: bad.append(f'{name}: chart {k} has no data')
     og = re.search(r'property="og:image" content="https://[^/]+(/[^"]+)"', s)
@@ -29,6 +29,7 @@ projects = [f'/{p["slug"]}/' for p in json.load(open(os.path.join(os.path.dirnam
 for path in ('/', f'/{latest}/', *projects):
     dom = subprocess.run([chrome, '--headless=new', '--no-sandbox', '--disable-gpu', '--window-size=1280,900', '--virtual-time-budget=4000', '--dump-dom', f'http://127.0.0.1:{server.server_port}{path}'], capture_output=True, text=True, timeout=90).stdout
     if re.search(r'<svg class="ch"[^>]*></svg>', dom): bad.append(f'{path}: a chart was not drawn')
+    if path == '/market-risk-engine/' and len(re.findall(r'<circle', dom)) < 44: bad.append(f'{path}: the backtest explorer did not start')
     if path == '/' and ('role="slider"' not in dom or 't = −3.75' not in dom): bad.append('/: the event window did not start')
 if bad: sys.exit('\n'.join(f'::error::{b}' for b in bad))
 print(f'{len(pages)} pages checked, no problem found')

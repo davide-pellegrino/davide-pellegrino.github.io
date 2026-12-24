@@ -1,0 +1,141 @@
+{
+ "desc": "Étudiant en Master 2 Financial Economics à Paris 1 Panthéon-Sorbonne, disponible à partir de juin 2027 pour un poste en marchés financiers, risques et investissements.",
+ "profile": "Étudiant en Master 2 Financial Economics à Paris 1 Panthéon-Sorbonne, je cherche un poste en marchés financiers, risques et investissements. Je publie chaque semaine une analyse de marché avec ses données et son code. J’ai dirigé environ 1 700 bénévoles et représenté environ 1 200 étudiants.",
+ "line": "Paris, France. Citoyen de l’UE (italien). Disponible à partir de juin 2027.",
+ "sections": [
+  {
+   "h": "Formation",
+   "items": [
+    {
+     "when": "2026 à 2027",
+     "title": "Master 2 Financial Economics",
+     "place": "Université Paris 1 Panthéon-Sorbonne, enseigné en anglais, fin en mai 2027",
+     "points": [
+      "Asset Pricing, Financial Market Analysis and Risk Assessment, Behavioural Finance, Sustainable Finance"
+     ]
+    },
+    {
+     "when": "2025 à 2026",
+     "title": "Master 1 Économie",
+     "place": "Université Paris 1 Panthéon-Sorbonne",
+     "points": [
+      "Mémoire : la réaction des privacy coins à 37 annonces de sanctions collectées à la main, sous la direction de la Prof. Olena Havrylchyk"
+     ]
+    },
+    {
+     "when": "2022 à 2025",
+     "title": "Bachelor en économie et management",
+     "place": "Université de Bologne, Forlì. Moyenne de dernière année : 27,3/30",
+     "points": [
+      "Semestre Erasmus+ à l’EPHEC, Bruxelles"
+     ]
+    }
+   ]
+  },
+  {
+   "h": "Expérience",
+   "items": [
+    {
+     "when": "Depuis nov. 2026",
+     "title": "Auteur, Event Window",
+     "url": "/#analyses",
+     "place": "Analyse de marché hebdomadaire",
+     "points": [
+      "J’explique chaque semaine un événement de marché à plus de 7 000 abonnés LinkedIn, avec graphiques et code en ligne",
+      "Exemples : rendement anormal de −13,7 % en deux jours pour Nvidia sur des nouvelles concernant son PDG, probabilité de défaut de 38,6 % implicite dans les CDS de SoftBank, banques françaises et spread OAT–Bund sur 177 mois"
+     ]
+    },
+    {
+     "when": "2024 à 2025",
+     "title": "Porte-parole des étudiants",
+     "place": "Université de Bologne",
+     "points": [
+      "Représentation d’environ 1 200 étudiants auprès des professeurs et de la direction du cursus, y compris depuis Bruxelles"
+     ]
+    },
+    {
+     "when": "Mai 2023",
+     "title": "Fondateur et coordinateur, réseau de bénévoles des inondations",
+     "place": "Forlì",
+     "points": [
+      "Direction d’environ 1 700 bénévoles avec la Croix-Rouge locale, par deux groupes WhatsApp et un canal Telegram",
+      "Rédaction des règles de tri qui donnaient la priorité aux personnes âgées et vulnérables. Réseau cité par ForlìToday et ParmaToday"
+     ]
+    }
+   ]
+  },
+  {
+   "h": "Projets",
+   "items": [
+    {
+     "title": "Risque de marché",
+     "url": "/market-risk-engine/",
+     "points": [
+      "Cinq modèles de VaR et d’Expected Shortfall, backtestés sur 2 028 jours (Kupiec, Christoffersen, feu tricolore de Bâle), et stress tests. Python"
+     ]
+    },
+    {
+     "title": "Risque de crédit",
+     "url": "/credit-risk-model/",
+     "points": [
+      "Modèle de défaut sur 307 511 prêts (AUC 0,773) et pertes de crédit attendues IFRS 9 selon trois scénarios. Python"
+     ]
+    }
+   ]
+  },
+  {
+   "h": "Engagement et activités internationales",
+   "items": [
+    {
+     "when": "2026 à 2027",
+     "title": "Ambassadeur étudiant Una Europa pour Paris 1"
+    },
+    {
+     "when": "2026",
+     "title": "MUNep, Parlement européen, Strasbourg",
+     "place": "Comité du FMI, délégué de la Suisse"
+    },
+    {
+     "when": "2025",
+     "title": "World Bank Group Youth Summit, Washington",
+     "place": "50 délégués sélectionnés dans le monde"
+    },
+    {
+     "when": "2025",
+     "title": "Model UN de Sciences Po",
+     "place": "Délégué des États-Unis, prix Most Improved Delegate"
+    },
+    {
+     "when": "2025",
+     "title": "All Hands and Hearts, Floride",
+     "place": "Bénévole après les ouragans, tout le mois d’août"
+    }
+   ]
+  },
+  {
+   "h": "Compétences",
+   "items": [
+    {
+     "when": "Finance",
+     "title": "Risques de marché et de crédit, VaR et Expected Shortfall, dérivés, event studies"
+    },
+    {
+     "when": "Outils",
+     "title": "Excel (avancé, VBA), PowerPoint, Bloomberg Terminal, Power BI, Python, R, Stata, SQL"
+    },
+    {
+     "when": "Certificats",
+     "title": "Bloomberg Market Concepts, Bloomberg ESG"
+    },
+    {
+     "when": "Langues",
+     "title": "Italien (langue maternelle), anglais (C2 ; Cambridge C1 Advanced), français (B1)"
+    },
+    {
+     "when": "Intérêts",
+     "title": "Golf, musique classique (diplômes de conservatoire en violoncelle et en piano), Formule 1"
+    }
+   ]
+  }
+ ]
+}

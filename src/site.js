@@ -99,7 +99,48 @@ if (chips) {
   q.addEventListener('input', list); more.addEventListener('click', () => { open = true; list(); rows[FIRST].focus(); }); $('.tools').hidden = false; list();
 }
 
-$$('[data-print]').forEach(b => b.addEventListener('click', () => print()));
+/* the backtest: choose a model and a period, see every breach */
+const bt = $('#bt');
+if (bt) fetch('/backtest.json').then(r => r.json()).then(B => {
+  const day = [new Date(B.start + 'T12:00Z')]; for (const g of B.gaps) day.push(new Date(+day[day.length - 1] + g * 864e5));
+  const n = day.length, H = +bt.getAttribute('height'), t = 14, b = 30, lp = 44, when = d => d.toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
+  let m = 0, year = '';
+  const p3 = p => p < .001 ? 'p < 0.001' : 'p = ' + p.toFixed(p < .1 ? 3 : 2);
+  const draw = () => {
+    const W = bt.clientWidth; if (!W) return;
+    const M = B.models[m], own = i => !year || day[i].getUTCFullYear() === +year, a = day.findIndex((_, i) => own(i)); let z = a; while (z + 1 < n && own(z + 1)) z++;
+    const k = z - a + 1, bw = (W - lp) / k, x = i => lp + (i - a + .5) * bw, hit = M.b.filter(i => i >= a && i <= z);
+    let lo = 0, hi = 0; for (let i = a; i <= z; i++) { lo = Math.min(lo, B.r[i], -M.v[i]); hi = Math.max(hi, B.r[i]); }
+    const y = q => t + (hi - q) / (hi - lo) * (H - t - b), st = hi - lo > 1100 ? 500 : 200; let o = '';
+    for (let g = Math.ceil(lo / st) * st; g <= hi; g += st) o += `<line x1="0" x2="${W}" y1="${y(g)}" y2="${y(g)}" stroke="var(--rule)"/><text x="0" y="${y(g) - 6}">${g < 0 ? '−' : ''}${Math.abs(g) / 100}%</text>`;
+    let bars = '', v = ''; for (let i = a; i <= z; i++) { bars += `M${x(i).toFixed(1)} ${y(0).toFixed(1)}V${y(B.r[i]).toFixed(1)}`; v += `${v ? 'L' : 'M'}${x(i).toFixed(1)} ${y(-M.v[i]).toFixed(1)}`; }
+    o += `<path d="${bars}" stroke="var(--ctx)" stroke-width="${Math.max(.7, bw * .7)}"/><path d="${v}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/>`;
+    o += hit.map(i => `<path d="M${x(i)} ${y(0)}V${y(B.r[i])}" stroke="var(--acc)" stroke-width="${Math.max(1.4, bw * .7)}"/><circle cx="${x(i)}" cy="${y(B.r[i])}" r="4.5" fill="var(--acc)"/>`).join('');
+    const part = d => year ? d.getUTCMonth() : d.getUTCFullYear(), gap = Math.max(1, Math.ceil(50 / (bw * (year ? 21 : 255))));
+    for (let i = year ? a : a + 1; i <= z; i++) { const d = part(day[i]); if ((i === a || d !== part(day[i - 1])) && (year ? d : d + 1) % gap === 0 && x(i) < W - 24) o += `<text x="${x(i)}" y="${H - 6}">${year ? day[i].toLocaleDateString('en-GB', {month: 'short', timeZone: 'UTC'}) : d}</text>`; }
+    bt.innerHTML = o + `<line class="cr" y1="${t}" y2="${H - b}" stroke="var(--ink)" visibility="hidden"/>`;
+    $('#bt-n').textContent = hit.length;
+    $('#bt-say').innerHTML = `${hit.length === 1 ? 'day' : 'days'} beyond the 99% VaR${year ? ' in ' + (year === '2026' ? 'the year' : year) : ''}, where ${num(k / 100, k > 999 ? 0 : 1)} are expected. <b>Over the eight years</b> the number of breaches is ${M.count < .05 ? 'too high' : 'acceptable'} (Kupiec ${p3(M.count)}) and they ${M.apart < .05 ? 'come in clusters' : 'do not clearly cluster'} (Christoffersen ${p3(M.apart)}).`;
+    const cr = $('.cr', bt), set = new Set(hit);
+    bt.onpointermove = e => { const q = bt.getBoundingClientRect(), i = Math.max(a, Math.min(z, a + Math.floor((e.clientX - q.left - lp) / bw))); cr.setAttribute('x1', x(i)); cr.setAttribute('x2', x(i)); cr.setAttribute('visibility', 'visible'); show(e, `${when(day[i])}<br>Result <b>${B.r[i] < 0 ? '−' : '+'}${num(B.r[i] / 100, 2)}%</b><br>99% VaR <b>${num(M.v[i] / 100, 2)}%</b>${set.has(i) ? '<br><b>Beyond the VaR</b>' : ''}`); };
+    bt.onpointerleave = () => { hide(); cr.setAttribute('visibility', 'hidden'); };
+  };
+  [['#bt-m', k => { m = +k; }], ['#bt-p', k => { year = k; }]].forEach(([id, f]) => $(id).addEventListener('click', e => { const q = e.target.closest('button'); if (!q) return; $$(id + ' button').forEach(u => u.setAttribute('aria-pressed', u === q)); f(q.dataset.k); draw(); }));
+  live(bt, draw);
+});
+
+/* the cut-off: refuse the riskiest tenths and see what it costs */
+const cut = $('#cut');
+if (cut) {
+  const svg = $('#cut-c'), names = CUT.map((_, i) => i + 1 + (['st', 'nd', 'rd'][i] || 'th')), mean = a => a.reduce((s, r) => s + r[0], 0) / (a.length || 1);
+  const draw = () => {
+    const k = +cut.value, no = CUT.slice(0, k), yes = CUT.slice(k), all = mean(CUT);
+    column(svg, {v: CUT.map((r, i) => [names[i], r[0], i < k ? 1 : 0]), u: '%', d: 1});
+    $('#cut-n').textContent = k ? Math.round(CUT[k - 1][1]) + '%' : '0%'; cut.setAttribute('aria-valuetext', k ? `Riskiest ${k * 10}%` : 'None');
+    $('#cut-say').innerHTML = k ? `of all defaults avoided by refusing the riskiest ${k * 10}% of loans. Among the loans that remain, <b>${num(mean(yes), 1)}%</b> default instead of ${num(all, 1)}%. The price: <b>${num((k * 100 - k * mean(no)) / (k * mean(no)), 1)}</b> good loans refused for each default avoided.` : `of defaults avoided. Every loan is accepted, and ${num(all, 1)}% of them default.`;
+  };
+  cut.addEventListener('input', draw); live(svg, draw);
+}
 
 /* article: copy the command, save the chart data */
 $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#' + b.dataset.copy).textContent); b.textContent = 'Copied'; } catch { b.textContent = 'Select the text to copy it'; } setTimeout(() => { b.textContent = 'Copy'; }, 1800); }));

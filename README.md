@@ -41,14 +41,21 @@ Each analysis folder holds a `site.json`:
 
 ## Projects and CV
 
-`projects.json` holds the three research projects: each section has a heading, a text and a chart in the same format as above, with figures copied from the result tables of the project repositories. `cv.json` holds the CV; the page prints on one A4 sheet.
+`projects.json` holds the three research projects: each section has a heading, a text and a chart in the same format as above, with figures copied from the result tables of the project repositories.
+
+Two of those pages open with a tool:
+
+- `explorer` shows every breach of the five VaR models. Its data, `src/backtest.json`, come from `python3 backtest_data.py ../portfolio-risk-analyzer`, which stops if the breaches do not match the published backtest table.
+- `cutoff` lets the reader refuse the riskiest loans and see the cost. It uses the decile table of credit-scoring-model.
+
+`cv.json` and `cv.fr.json` hold the CV in English and French. `pictures.py` also prints both as PDFs, and stops if one does not fit on a single A4 page.
 
 ## Run it
 
 ```bash
 git clone https://github.com/davidepellegrino-stack/event-window
 python3 build.py event-window dist
-python3 pictures.py dist   # link previews, needs Chrome
+python3 pictures.py dist   # link previews and CV PDFs, needs Chrome
 python3 check.py dist
 ```
 

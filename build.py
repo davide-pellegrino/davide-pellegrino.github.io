@@ -8,12 +8,14 @@ appears. Standard library only.
     python build.py ../event-window dist        build the site
     python build.py ../event-window --needed    print true if the live site is out of date
     python build.py --check path/to/site.json   check one page file before uploading it
+    python build.py dist --announce             tell the search engines that the pages have changed
 """
 import csv, datetime as dt, html, json, math, os, re, shutil, subprocess, sys, urllib.request
 
 BASE = 'https://davide-pellegrino.github.io'
 CODE = 'https://github.com/davidepellegrino-stack'
 LINKEDIN = 'https://www.linkedin.com/in/pellegrino-davide/'
+INDEXNOW = 'b3f1c7a94e2d48d6a05f8c9172e6d3ab'  # public by design: search engines read it from the site to check that a request is ours
 HERE = os.path.dirname(os.path.abspath(__file__))
 esc = html.escape
 PROJECTS = json.load(open(os.path.join(HERE, 'projects.json'), encoding='utf-8'))
@@ -162,40 +164,47 @@ def js_chart(a):
 
 # ---------------------------------------------------------------- page parts
 
-def head(title, desc, path, kind='website', image='home', extra=''):
+def head(title, desc, path, kind='website', image='home', extra='', lang='en', alt=()):
     u = BASE + path; full = title if 'Davide Pellegrino' in title else f'{title} | Davide Pellegrino'
     person = {'@type': 'Person', 'name': 'Davide Pellegrino', 'url': BASE + '/', 'jobTitle': 'M2 Financial Economics student', 'affiliation': {'@type': 'CollegeOrUniversity', 'name': 'Université Paris 1 Panthéon-Sorbonne'}, 'alumniOf': {'@type': 'CollegeOrUniversity', 'name': 'University of Bologna'}, 'knowsAbout': ['Market risk', 'Credit risk', 'Event studies', 'Value-at-Risk', 'Financial econometrics'], 'knowsLanguage': ['it', 'en', 'fr'], 'sameAs': [LINKEDIN, CODE]}
     ld = {'@context': 'https://schema.org', '@type': 'ProfilePage', 'url': u, 'mainEntity': person} if kind == 'profile' else {'@context': 'https://schema.org', **person} if kind == 'website' else {'@context': 'https://schema.org', '@type': 'Article', 'headline': title, 'description': desc, 'url': u, 'image': f'{BASE}/og/{image}.png', 'datePublished': extra, 'author': person}
     return f'''<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="{lang}"><head><meta charset="utf-8">
 <title>{esc(full)}</title>
 <meta name="description" content="{esc(desc)}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1238d6">
-<link rel="canonical" href="{u}">
+<link rel="canonical" href="{u}">{"".join(f"""<link rel="alternate" hreflang="{k}" href="{BASE}{v}">""" for k, v in alt)}
 <meta property="og:type" content="{"website" if kind == "website" else "article" if kind == "article" else "profile"}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{u}"><meta property="og:site_name" content="Davide Pellegrino"><meta property="og:image" content="{BASE}/og/{image}.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/atom+xml" title="Event Window" href="/feed.xml">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
-</head><body><a class="skip" href="#main">Skip to the content</a>
+</head><body><a class="skip" href="#main">{"Aller au contenu" if lang == "fr" else "Skip to the content"}</a>
 '''
 
 
 MENU = (('/#analyses', 'Analyses'), ('/#projects', 'Projects'), ('/#about', 'About'), ('/cv/', 'CV'), ('/method/', 'Method'))
+MENU_FR = (('/#analyses', 'Analyses'), ('/#projects', 'Projets'), ('/#about', 'À propos'), ('/cv/fr/', 'CV'), ('/method/', 'Méthode'))
 
 
-def top(here=''):
-    links = ''.join(f'<a href="{u}"{" aria-current=page" if u == here else ""}>{t}</a>' for u, t in MENU)
+def top(here='', menu=MENU):
+    links = ''.join(f'<a href="{u}"{" aria-current=page" if u == here else ""}>{t}</a>' for u, t in menu)
     return f'''<header class="blue top"><div class="wrap"><nav aria-label="Main"><a class="me" href="/">Davide Pellegrino</a>{links}<a class="out-link" href="{CODE}">GitHub</a><a class="out-link" href="{LINKEDIN}">LinkedIn</a></nav></div></header>
 '''
 
 
-def foot(charts=(), script='', cv=True):
+FOOT = dict(
+    en=('Available from June 2027', 'I am looking for an internship of up to six months or a first role in financial markets, risk and investments. I am an EU citizen, based in Paris. LinkedIn is the fastest way to reach me.', 'Message me on LinkedIn', 'Descriptive analysis of past prices, not investment advice.', 'Feed'),
+    fr=('Disponible à partir de juin 2027', 'Je cherche un stage de six mois maximum ou un premier poste en marchés financiers, risques et investissements. Je suis citoyen de l’UE et je vis à Paris. LinkedIn est le moyen le plus rapide de me joindre.', 'Écrivez-moi sur LinkedIn', 'Analyse descriptive de prix passés, pas un conseil en investissement.', 'Flux'))
+
+
+def foot(charts=(), script='', cv=True, lang='en'):
     data = json.dumps({a['slug']: js_chart(a) for a in charts if a['c'] and a['c']['t'] != 'bar'}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    t = FOOT[lang]
     return f'''
-<footer class="blue band" id="contact"><div class="wrap"><div class="g"><h2>Available from June 2027</h2><div><p>I am looking for an internship of up to six months or a first role in financial markets, risk and investments. I am an EU citizen, based in Paris. LinkedIn is the fastest way to reach me.</p><p class="go"><a class="btn" href="{LINKEDIN}">Message me on LinkedIn</a>{"<a href=/cv/>Read my CV</a>" if cv else ""}</p></div></div>
-<div class="fine"><span>Descriptive analysis of past prices, not investment advice.</span><a href="{LINKEDIN}">LinkedIn</a><a href="{CODE}">GitHub</a><a href="/feed.xml">Feed</a></div></div></footer>
+<footer class="blue band" id="contact"><div class="wrap"><div class="g"><h2>{t[0]}</h2><div><p>{t[1]}</p><p class="go"><a class="btn" href="{LINKEDIN}">{t[2]}</a>{"<a href=/cv/>Read my CV</a>" if cv else ""}</p></div></div>
+<div class="fine"><span>{t[3]}</span><a href="{LINKEDIN}">LinkedIn</a><a href="{CODE}">GitHub</a><a href="/feed.xml">{t[4]}</a></div></div></footer>
 <div id="tip" hidden></div>
 <script>const C={data};{script}</script>
 <script src="/site.js"></script>
@@ -276,9 +285,27 @@ def method():
 <section class="met"><h2>Where it comes from</h2><div><p>MacKinlay, A. C. (1997). Event Studies in Economics and Finance. Journal of Economic Literature 35(1), 13–39. I used the same set-up in my <a href="/sanctions-privacy-coins/">M1 thesis on sanctions and privacy coins</a>.</p></div></section></div></div></main>''' + foot()
 
 
+def explorer(p):
+    """Every breach of five VaR models. The data are in backtest.json, written by backtest_data.py."""
+    m = [x['n'] for x in json.load(open(os.path.join(HERE, 'src', 'backtest.json'), encoding='utf-8'))['models']]
+    chips = lambda i, l, xs: f'<div class="pre" id="{i}" role="group" aria-label="{l}">' + ''.join(f'<button type="button" class="chip" data-k="{k}" aria-pressed="{str(j == 0).lower()}">{t}</button>' for j, (k, t) in enumerate(xs)) + '</div>'
+    return f'''<section class="xp"><div class="read"><h2>See every breach</h2><p>Each bar is one day of profit or loss. The line is the loss that the model says should be exceeded one day in a hundred. Choose a model and a period.</p><output class="num" id="bt-n">44</output><p class="out" id="bt-say" aria-live="polite">days beyond the 99% VaR of the normal model, where 20 are expected.</p></div>
+<div>{chips('bt-m', 'Model', list(enumerate(m)))}<svg class="ch" id="bt" height="380" role="img" aria-label="Daily result of the portfolio from November 2018 to October 2026, with the 99% VaR forecast of the chosen model. Days with a loss beyond the forecast are marked."></svg>{chips('bt-p', 'Period', (('', 'All eight years'), ('2020', '2020, COVID'), ('2022', '2022, rate shock'), ('2025', '2025, tariffs')))}<p class="src">Source: Yahoo Finance adjusted closes, 29 November 2018 to 30 October 2026. Own forecasts.</p></div></section>''', ''
+
+
+def cutoff(p):
+    """Refuse the riskiest tenths of the loans and see what that costs. Observed default rates of the test loans."""
+    rows = ''.join(f'<tr><td>{i + 1}</td><td>{a:.1f}%</td><td>{b:.1f}%</td></tr>' for i, (a, b) in enumerate(p['cutoff']))
+    return f'''<section class="xp"><div class="read"><h2>Choose where to say no</h2><p>The 61,503 test loans are sorted by predicted risk and split into tenths. Move the slider to refuse the riskiest ones.</p><output class="num" id="cut-n" for="cut">36%</output><p class="out" id="cut-say" aria-live="polite">of all defaults avoided by refusing the riskiest 10% of loans.</p></div>
+<div><p class="cap">Share of loans that defaulted, by tenth of predicted risk</p><svg class="ch" id="cut-c" height="300" role="img" aria-label="Observed default rate of each tenth of the loans, from the riskiest to the safest. The values are in the table below."></svg><label class="range"><span>Loans refused</span><input type="range" id="cut" min="0" max="9" step="1" value="1" aria-valuetext="Riskiest 10%"></label><p class="src">Source: Home Credit Default Risk data. Own calculations.</p><details><summary>Show the numbers</summary><div class="tw"><table><thead><tr><th>Tenth, riskiest first</th><th>Defaulted</th><th>Share of all defaults, cumulative</th></tr></thead><tbody>{rows}</tbody></table></div></details></div></section>''', 'const CUT=' + json.dumps(p['cutoff'], separators=(',', ':')) + ';'
+
+
+TOOLS = dict(explorer=explorer, cutoff=cutoff)
+
+
 def project(k):
     """One page for each research project: a short section and a chart for each finding."""
-    p = PROJECTS[k]; draw = []; body = ''
+    p = PROJECTS[k]; draw = []; body, script = TOOLS[p['tool']](p) if p.get('tool') else ('', '')
     for i, x in enumerate(p['sections']):
         t = ''.join(f'<p>{esc(q)}</p>' for q in x['text'])
         if x.get('chart'):
@@ -291,18 +318,24 @@ def project(k):
 <div class="band art"><div class="wrap"><div class="pj">{body}</div>
 <div class="body"><div class="txt"><p><b>What this does not show.</b> {esc(p["limits"])}</p><dl class="facts">{facts}</dl></div>
 <aside class="side"><h2>Check the result</h2>{code_box(p["run"])}<ul><li><a href="{CODE}/{p["repo"]}">Code, tests and every table on GitHub</a></li></ul></aside></div>
-<nav class="pn" aria-label="Other projects">{''.join(f'<a href="/{q["slug"]}/"><small>{esc(q["name"])}</small>{esc(q["title"])}</a>' for q in others)}</nav></div></div></main>''' + foot(draw)
+<nav class="pn" aria-label="Other projects">{''.join(f'<a href="/{q["slug"]}/"><small>{esc(q["name"])}</small>{esc(q["title"])}</a>' for q in others)}</nav></div></div></main>''' + foot(draw, script)
 
 
-def cv():
-    """The CV as a page that prints on one A4 sheet. No phone number and no email address: the page is public."""
-    d = json.load(open(os.path.join(HERE, 'cv.json'), encoding='utf-8'))
+CV = dict(
+    en=dict(file='cv.json', path='/cv/', pdf='Davide_Pellegrino_CV.pdf', title='CV of Davide Pellegrino', home='Home', get='Download the PDF', other='Version française', menu=MENU),
+    fr=dict(file='cv.fr.json', path='/cv/fr/', pdf='Davide_Pellegrino_CV_FR.pdf', title='CV de Davide Pellegrino', home='Accueil', get='Télécharger le PDF', other='English version', menu=MENU_FR))
+
+
+def cv(lang):
+    """The CV as a page and as a one-page A4 PDF, which pictures.py prints. No phone number and no email address: both are public."""
+    t = CV[lang]; other = CV['fr' if lang == 'en' else 'en']; d = json.load(open(os.path.join(HERE, t['file']), encoding='utf-8'))
     def item(x):
-        t = f'<a href="{esc(x["url"])}">{esc(x["title"])}</a>' if x.get('url') else esc(x['title'])
-        return f'<div class="it"><div class="when">{esc(x.get("when", ""))}</div><div><h3>{t}</h3>{f"""<p class="meta">{esc(x["place"])}</p>""" if x.get("place") else ""}{"<ul>" + "".join(f"<li>{esc(q)}</li>" for q in x["points"]) + "</ul>" if x.get("points") else ""}</div></div>'
+        h = f'<a href="{esc(x["url"])}">{esc(x["title"])}</a>' if x.get('url') else esc(x['title'])
+        return f'<div class="it"><div class="when">{esc(x.get("when", ""))}</div><div><h3>{h}</h3>{f"""<p class="meta">{esc(x["place"])}</p>""" if x.get("place") else ""}{"<ul>" + "".join(f"<li>{esc(q)}</li>" for q in x["points"]) + "</ul>" if x.get("points") else ""}</div></div>'
     secs = ''.join(f'<section><h2>{esc(x["h"])}</h2><div>{"".join(map(item, x["items"]))}</div></section>' for x in d['sections'])
-    return head('CV of Davide Pellegrino', d['desc'], '/cv/', 'profile', 'cv') + top('/cv/') + f'''<main id="main"><header class="blue head"><div class="wrap"><a class="back" href="/">Home</a><div class="g"><h1>Davide Pellegrino</h1><div><p style="color:#fff">{esc(d["profile"])}</p><p class="line">{esc(d["line"])}</p><p class="go"><button type="button" class="btn" data-print>Print or save as PDF</button><a href="{LINKEDIN}">LinkedIn</a></p></div></div></div></header>
-<div class="band art"><div class="wrap cv">{secs}</div></div></main>''' + foot(cv=False)
+    alt = [('en', CV['en']['path']), ('fr', CV['fr']['path']), ('x-default', CV['en']['path'])]
+    return head(t['title'], d['desc'], t['path'], 'profile', 'cv', lang=lang, alt=alt) + top(t['path'], t['menu']) + f'''<main id="main"><header class="blue head"><div class="wrap"><a class="back" href="/">{t["home"]}</a><div class="g"><h1>Davide Pellegrino</h1><div><p style="color:#fff">{esc(d["profile"])}</p><p class="line">{esc(d["line"])}</p><p class="line paper"><a href="{LINKEDIN}">linkedin.com/in/pellegrino-davide</a> &nbsp; <a href="{BASE}/">davide-pellegrino.github.io</a></p><p class="go"><a class="btn" href="{CV['en']['path']}{t["pdf"]}" download>{t["get"]}</a><a href="{LINKEDIN}">LinkedIn</a><a href="{other["path"]}" lang="{'fr' if lang == 'en' else 'en'}">{t["other"]}</a></p></div></div></div></header>
+<div class="band art"><div class="wrap cv">{secs}</div></div></main>''' + foot(cv=False, lang=lang)
 
 
 OG = '''<!DOCTYPE html><meta charset="utf-8"><style>@font-face{{font-family:Archivo;src:url(file://{font});font-weight:400 800;font-stretch:100% 125%}}
@@ -337,20 +370,28 @@ def needed(repo):
     return due or v.get('analyses') != sha(repo) or v.get('site') != sha(HERE)
 
 
+def announce(out):
+    """Send the list of pages to IndexNow, which passes it to Bing and the other engines that take part (Google does not)."""
+    urls = re.findall('<loc>([^<]+)</loc>', open(os.path.join(out, 'sitemap.xml'), encoding='utf-8').read())
+    body = json.dumps(dict(host=BASE.split('//')[1], key=INDEXNOW, keyLocation=f'{BASE}/{INDEXNOW}.txt', urlList=urls)).encode()
+    with urllib.request.urlopen(urllib.request.Request('https://api.indexnow.org/indexnow', body, {'Content-Type': 'application/json; charset=utf-8'}), timeout=20) as r: return f'{len(urls)} pages announced, answer {r.status}'
+
+
 def build(repo, out):
     A, pending = load(repo)
     if not A: sys.exit('No analysis found: nothing was built.')
     shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
     def W(p, s):
         p = os.path.join(out, p); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w', encoding='utf-8').write(s)
-    for f in ('site.css', 'site.js', 'favicon.svg', 'archivo.woff2'): shutil.copy(os.path.join(HERE, 'src', f), out)
-    W('index.html', home(A, repo)); W('method/index.html', method()); W('cv/index.html', cv())
+    for f in ('site.css', 'site.js', 'favicon.svg', 'archivo.woff2', 'backtest.json'): shutil.copy(os.path.join(HERE, 'src', f), out)
+    W('index.html', home(A, repo)); W('method/index.html', method()); W('cv/index.html', cv('en')); W('cv/fr/index.html', cv('fr'))
     for k, p in enumerate(PROJECTS): W(f'{p["slug"]}/index.html', project(k))
     for i, a in enumerate(A): W(f'{a["slug"]}/index.html', article(A, i))
     W('404.html', head('Page not found', 'This page does not exist.', '/').replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"') + top() + '<main id="main"><header class="blue head done"><div class="wrap"><h1>This page does not exist</h1><p style="margin-top:20px"><a class="btn" href="/">Go to the home page</a></p></div></header></main>' + foot())
     W('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
-    W('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + f'<url><loc>{BASE}/</loc><lastmod>{A[-1]["date"]}</lastmod></url>\n<url><loc>{BASE}/cv/</loc></url>\n<url><loc>{BASE}/method/</loc></url>\n' + ''.join(f'<url><loc>{BASE}/{p["slug"]}/</loc><lastmod>{p["date"]}</lastmod></url>\n' for p in PROJECTS) + ''.join(f'<url><loc>{BASE}/{a["slug"]}/</loc><lastmod>{a["date"]}</lastmod></url>\n' for a in reversed(A)) + '</urlset>\n')
+    W('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + f'<url><loc>{BASE}/</loc><lastmod>{A[-1]["date"]}</lastmod></url>\n<url><loc>{BASE}/cv/</loc></url>\n<url><loc>{BASE}/cv/fr/</loc></url>\n<url><loc>{BASE}/method/</loc></url>\n' + ''.join(f'<url><loc>{BASE}/{p["slug"]}/</loc><lastmod>{p["date"]}</lastmod></url>\n' for p in PROJECTS) + ''.join(f'<url><loc>{BASE}/{a["slug"]}/</loc><lastmod>{a["date"]}</lastmod></url>\n' for a in reversed(A)) + '</urlset>\n')
     W('feed.xml', f'<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom"><title>Event Window, by Davide Pellegrino</title><link href="{BASE}/"/><link rel="self" href="{BASE}/feed.xml"/><id>{BASE}/</id><updated>{A[-1]["date"]}T12:00:00Z</updated><author><name>Davide Pellegrino</name></author>\n' + ''.join(f'<entry><title>{esc(a["title"])}</title><link href="{BASE}/{a["slug"]}/"/><id>{BASE}/{a["slug"]}/</id><updated>{a["date"]}T12:00:00Z</updated><summary>{esc(" ".join(a["text"]))}</summary></entry>\n' for a in reversed(A[-20:])) + '</feed>\n')
+    W(f'{INDEXNOW}.txt', INDEXNOW)
     W('version.json', json.dumps(dict(analyses=sha(repo), site=sha(HERE), pending=pending, count=len(A), latest=A[-1]['slug'])) + '\n')
     for k, v in og_pages(A, repo).items(): W(f'og/{k}.html', v)
     print(f'{len(A)} analyses, latest: {A[-1]["title"]}' + (f'; waiting: {len(pending)}' if pending else ''))
@@ -360,5 +401,6 @@ if __name__ == '__main__':
     if sys.argv[1] == '--check':
         try: print(check_file(sys.argv[2])); sys.exit(0)
         except (ValueError, OSError) as e: sys.exit(f'NOT OK: {e}')
+    if sys.argv[2] == '--announce': print(announce(sys.argv[1])); sys.exit(0)
     repo, arg = os.path.abspath(sys.argv[1]), sys.argv[2]
     print(str(needed(repo)).lower()) if arg == '--needed' else build(repo, arg)

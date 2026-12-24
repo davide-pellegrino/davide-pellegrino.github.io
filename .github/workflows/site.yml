@@ -51,6 +51,10 @@ jobs:
       - uses: actions/deploy-pages@v5
         id: deploy
         if: steps.new.outputs.build == 'true'
+      - name: Tell the search engines
+        if: steps.new.outputs.build == 'true'
+        continue-on-error: true
+        run: python3 build.py dist --announce
       # GitHub pauses the timer of a repository without commits for 60 days; this keeps it on.
       - name: Keep the timer on
         if: always()

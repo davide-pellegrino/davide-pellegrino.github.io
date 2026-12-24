@@ -233,7 +233,8 @@
     ["GARCH-t", 24, 1],
     ["Filtered historical", 20, 1]
    ]
-  }
+  },
+  "tool": "explorer"
  },
  {
   "slug": "credit-risk-model",
@@ -249,26 +250,7 @@
   "sections": [
    {
     "h": "Ranking the loans",
-    "text": ["The data are 307,511 consumer loans from Home Credit, of which 8.07% ran into payment difficulties. I train on 80% of them and judge the model on the 61,503 loans it has never seen.", "Gradient boosting with credit history reaches an AUC of 0.773. Sorted by predicted risk, the first tenth of loans defaults 3.6 times as often as the average, and the default rate falls at every step."],
-    "chart": {
-     "type": "column",
-     "title": "Share of loans that defaulted, by tenth of predicted risk",
-     "unit": "%",
-     "decimals": 1,
-     "source": "Home Credit Default Risk data, 61,503 test loans",
-     "rows": [
-      ["1st", 29.1, 1],
-      ["2nd", 15.1, 0],
-      ["3rd", 10.2, 0],
-      ["4th", 7.3, 0],
-      ["5th", 6.1, 0],
-      ["6th", 4.3, 0],
-      ["7th", 3.2, 0],
-      ["8th", 2.6, 0],
-      ["9th", 1.7, 0],
-      ["10th", 1.2, 0]
-     ]
-    }
+    "text": ["The data are 307,511 consumer loans from Home Credit, of which 8.07% ran into payment difficulties. I train on 80% of them and judge the model on the 61,503 loans it has never seen.", "Gradient boosting with credit history reaches an AUC of 0.773. Sorted by predicted risk, the first tenth of loans defaults 3.6 times as often as the average, and the default rate falls at every step."]
    },
    {
     "h": "Probabilities, not only a ranking",
@@ -356,7 +338,20 @@
     ["5th", 6.1, 0],
     ["10th", 1.2, 0]
    ]
-  }
+  },
+  "tool": "cutoff",
+  "cutoff": [
+   [29.1, 36.0],
+   [15.1, 54.6],
+   [10.2, 67.3],
+   [7.3, 76.4],
+   [6.1, 83.9],
+   [4.3, 89.2],
+   [3.2, 93.2],
+   [2.6, 96.4],
+   [1.7, 98.6],
+   [1.2, 100.0]
+  ]
  },
  {
   "slug": "sanctions-privacy-coins",
