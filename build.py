@@ -171,7 +171,7 @@ GOOGLE = '<meta name="google-site-verification" content="sBQ1FaKFHsHUoNg5wvUxeBA
 
 def head(title, desc, path, kind='website', image='home', extra='', lang='en', alt=()):
     u = BASE + path; full = title if 'Davide Pellegrino' in title else f'{title} | Davide Pellegrino'
-    person = {'@type': 'Person', 'name': 'Davide Pellegrino', 'url': BASE + '/', 'image': BASE + '/davide-pellegrino.jpg', 'jobTitle': 'M2 Financial Economics student', 'affiliation': {'@type': 'CollegeOrUniversity', 'name': 'Université Paris 1 Panthéon-Sorbonne'}, 'alumniOf': {'@type': 'CollegeOrUniversity', 'name': 'University of Bologna'}, 'knowsAbout': ['Market risk', 'Credit risk', 'Event studies', 'Value-at-Risk', 'Financial econometrics'], 'knowsLanguage': ['it', 'en', 'fr'], 'sameAs': [LINKEDIN, CODE]}
+    person = {'@type': 'Person', 'name': 'Davide Pellegrino', 'url': BASE + '/', 'jobTitle': 'M2 Financial Economics student', 'affiliation': {'@type': 'CollegeOrUniversity', 'name': 'Université Paris 1 Panthéon-Sorbonne'}, 'alumniOf': {'@type': 'CollegeOrUniversity', 'name': 'University of Bologna'}, 'knowsAbout': ['Market risk', 'Credit risk', 'Event studies', 'Value-at-Risk', 'Financial econometrics'], 'knowsLanguage': ['it', 'en', 'fr'], 'sameAs': [LINKEDIN, CODE]}
     ld = {'@context': 'https://schema.org', '@type': 'ProfilePage', 'url': u, 'mainEntity': person} if kind == 'profile' else {'@context': 'https://schema.org', **person} if kind == 'website' else {'@context': 'https://schema.org', '@type': 'Article', 'headline': title, 'description': desc, 'url': u, 'image': f'{BASE}/og/{image}.png', 'datePublished': extra, 'author': person}
     return f'''<!DOCTYPE html>
 <html lang="{lang}"><head><meta charset="utf-8">
@@ -247,7 +247,7 @@ def home(A, repo):
 
 <section class="band" id="projects" style="padding-top:0"><div class="wrap"><h2>Research projects</h2><div class="proj">{proj}</div></div></section>
 
-<section class="band" id="about" style="padding-top:0"><div class="wrap"><h2>About</h2><div class="who"><img src="/davide-pellegrino.jpg" width="640" height="640" loading="lazy" decoding="async" alt="Portrait of Davide Pellegrino"><p>I am an Italian student of financial economics, based in Paris. Outside work I like golf, Formula 1 and classical music, and I hold conservatory diplomas in cello and piano.</p></div><div class="ab">
+<section class="band" id="about" style="padding-top:0"><div class="wrap"><h2>About</h2><div class="ab">
 <div><h3>Education</h3><dl><dt>M2 Financial Economics</dt><dd>Université Paris 1 Panthéon-Sorbonne, 2026 to 2027</dd><dt>M1 Economics</dt><dd>Université Paris 1 Panthéon-Sorbonne, 2025 to 2026. Thesis supervised by Prof. Olena Havrylchyk</dd><dt>BSc Economics and Management</dt><dd>University of Bologna, 2025, with a semester in Brussels</dd></dl></div>
 <div><h3>Working with people</h3><dl><dt>Flood volunteer network, Forlì, 2023</dt><dd>I founded it when the floods hit and led about 1,700 volunteers in two WhatsApp groups. The local Red Cross then opened its official Telegram group with them</dd><dt>Student spokesperson, Bologna</dt><dd>I spoke for about 1,200 students with professors and course management</dd><dt>World Bank Group Youth Summit 2025</dt><dd>One of 50 delegates selected worldwide</dd></dl></div>
 <div><h3>Skills</h3><dl><dt>Methods</dt><dd>Event studies, VaR and Expected Shortfall, backtesting, GARCH, difference-in-differences, credit scoring</dd><dt>Tools</dt><dd>Python, R, Stata, SQL, Excel with VBA, Power BI, Bloomberg Terminal</dd><dt>Languages</dt><dd>Italian (native), English (C2), French (B1)</dd><dt>Certificates</dt><dd>Bloomberg Market Concepts, Bloomberg ESG</dd></dl></div>
@@ -398,7 +398,7 @@ def build(repo, out):
     shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
     def W(p, s):
         p = os.path.join(out, p); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w', encoding='utf-8').write(s)
-    for f in ('site.css', 'site.js', 'feed.css', 'archivo.woff2', 'backtest.json', 'favicon.svg', 'favicon.ico', 'icon-96.png', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png', 'site.webmanifest', 'davide-pellegrino.jpg'): shutil.copy(os.path.join(HERE, 'src', f), out)
+    for f in ('site.css', 'site.js', 'feed.css', 'archivo.woff2', 'backtest.json', 'favicon.svg', 'favicon.ico', 'icon-96.png', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png', 'site.webmanifest'): shutil.copy(os.path.join(HERE, 'src', f), out)
     shutil.copy(os.path.join(out, 'favicon.svg'), os.path.join(out, 'icon.svg'))  # a new address, because browsers keep the old picture of an old address
     W('index.html', home(A, repo)); W('method/index.html', method()); W('feed/index.html', feed_page(A)); W('cv/index.html', cv('en')); W('cv/fr/index.html', cv('fr'))
     for k, p in enumerate(PROJECTS): W(f'{p["slug"]}/index.html', project(k))
