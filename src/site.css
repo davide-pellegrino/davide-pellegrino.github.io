@@ -86,6 +86,9 @@ figure .cap,.xp .cap{font-weight:650;font-size:17px;line-height:1.35;margin-bott
 .proj svg{align-self:end}
 
 /* about */
+.who{display:grid;grid-template-columns:clamp(150px,18vw,220px) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center;margin-top:36px}
+.who img{display:block;width:100%;height:auto;border-radius:4px}
+.who p{font-size:clamp(18px,1.9vw,24px);line-height:1.42;max-width:44ch}
 .ab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 52px;margin-top:36px}
 .ab h3{padding-bottom:12px;border-bottom:3px solid var(--acc);font-size:21px}
 .ab dt{font-weight:650;margin-top:18px}.ab dd{color:var(--mute);font-size:16.5px}
@@ -150,7 +153,8 @@ footer .g{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,5fr);gap:26p
 .it{grid-template-columns:minmax(0,1fr)}.it .when:empty{display:none}
 .row{grid-template-columns:72px minmax(0,1fr);gap:2px 16px;align-items:start}.row .mini{grid-row:1/3;height:40px;margin-top:4px}.row .num{grid-column:2}.row .t{grid-column:2}
 .hb{font-size:14.5px;gap:9px 10px}.hb span{max-width:9.5em}
-.tl{grid-template-columns:4fr 2fr 2.6fr}}
+.tl{grid-template-columns:4fr 2fr 2.6fr}
+.who{grid-template-columns:minmax(0,1fr);justify-items:start}.who img{width:168px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}@view-transition{navigation:none}}
 @media print{
 .top nav a:not(.me),.tools,.pn,.back,.go,.skip,details,.code .chip,footer{display:none!important}
